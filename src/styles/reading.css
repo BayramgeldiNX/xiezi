@@ -48,3 +48,10 @@
 .gr-q { font-size: 1.5rem; margin: 8px 0; line-height: 1.5; }
 .gr-blank { display: inline-block; min-width: 2.2em; border-bottom: 2px solid var(--cinnabar); color: var(--muted); text-align: center; }
 .gr-fill { text-decoration-color: var(--cinnabar, currentColor); text-underline-offset: 6px; }
+.gr-en-btn { font-size: 1rem; color: var(--muted); }
+.gr-en-btn[aria-pressed="true"] { color: var(--ink); }
+.gr-en-btn[aria-pressed="true"]::before { background: color-mix(in srgb, var(--card2) 70%, var(--ink)); }
+.gr-note li .gr-en { flex-basis: 100%; margin: -4px 0 4px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.gr-note li .gr-en[hidden] { display: none; }
+.gr-gl-l { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; opacity: .8; }
+.gr-gl b { color: var(--ink); font-weight: 600; margin-right: 2px; }

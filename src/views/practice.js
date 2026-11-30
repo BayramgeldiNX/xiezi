@@ -19,6 +19,8 @@ import { charLinks } from "./charsheet.js";
 import { cardsOpen } from "./cards.js";
 import { tonesIntro } from "./tones.js";
 import { lessonContent } from "../sync/content.js";
+import { enOf, enReady } from "../lib/qpinyin.js";
+import { glossWords } from "../lib/dict.js";
 import { showWhy } from "../lib/explain.js";
 import { keyOf } from "../lib/explain-key.js";
 import { workbookQuiz, fillQuiz, radicalQuiz } from "./workbook.js";
@@ -281,12 +283,40 @@ function grammarNotes() {
     slot.innerHTML = notes.length ? notes.map((x, i) => `<section class="gr-note">
       <h3><span class="gr-n">${i + 1}</span> ${esc(x.cn)}</h3>
       <p>${esc(x.en)}</p>
-      <ul>${(x.examples || []).map((e) => `<li><span class="hz">${charLinks(e)}</span> ${sayBtns(e, "example", true)}</li>`).join("")}</ul>
+      <ul>${(x.examples || []).map(exampleOf).map((e) => `<li><span class="hz">${charLinks(e.hz)}</span> ${sayBtns(e.hz, "example", true)}
+        <button class="say sm gr-en-btn" type="button" data-gr-en="${esc(e.hz)}"${e.en ? ` data-en="${esc(e.en)}"` : ""} aria-pressed="false" aria-label="English">英</button>
+        <span class="gr-en" hidden></span></li>`).join("")}</ul>
     </section>`).join("") : bookNote(b) || (points.length ? "" : `<p>No grammar notes for this lesson yet.</p>`);
   };
+  // 英: the example's English under it (or, with no translation, its meaning word by word).
+  $(".panel.gr", body()).addEventListener("click", async (ev) => {
+    const btn = ev.target.closest?.("[data-gr-en]");
+    if (!btn) return;
+    const line = btn.nextElementSibling, open = btn.getAttribute("aria-pressed") !== "true";
+    btn.setAttribute("aria-pressed", open);
+    line.hidden = !open;
+    if (!open || line.dataset.done) return;
+    line.textContent = "…";
+    const hz = btn.dataset.grEn;
+    await enReady();
+    const en = btn.dataset.en || enOf(hz);
+    if (en) line.innerHTML = esc(en);
+    else {
+      const words = await glossWords(hz);
+      line.innerHTML = words.length ? `<span class="gr-gl-l">Word by word</span> ${words.map((w) => `<span class="gr-gl"><b>${esc(w.w)}</b> ${esc(w.en || "?")}</span>`).join("")}` : "No English yet.";
+    }
+    line.dataset.done = "1";
+  });
   lessonContent(P.ctx.book, P.ctx.lesson).then(fill, () => fill({ status: "error" }));
 }
 
+
+// A book example: "汉字", "汉字 | English" or { hz, en }.
+const exampleOf = (e) => {
+  if (e && typeof e === "object") return { hz: e.hz || "", en: e.en || "" };
+  const [hz, en = ""] = String(e).split(" | ");
+  return { hz: hz.trim(), en: en.trim() };
+};
 
 // Fill the blank: choose the word that completes the sentence. Results are saved as g:<drill id>.
 export function grammarQuiz(cfg) {

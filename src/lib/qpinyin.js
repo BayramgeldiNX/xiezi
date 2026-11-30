@@ -30,6 +30,7 @@ export const quizHead = ({ title = "", pos, total, toggles = true, leave = "Back
 // English of a Chinese sentence or phrase, or "" when there is none.
 let EN = null, enLoad = null;
 const loadEn = () => (enLoad ||= import("../data/sentence-en.gen.json").then((m) => (EN = m.default)));
+export const enReady = () => loadEn().catch(() => {});
 export const enNorm = (s) => s.replace(/^[★☆\s]+/, "").replace(/^[AB男女问答]\s*[:：]\s*/, "").replace(/\s+/g, "");
 export function enOf(hz) {
   const k = enNorm(hz);

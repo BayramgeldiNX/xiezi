@@ -7,6 +7,7 @@ const CN = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九", "
 const cache = new Map();
 
 const clean = (t) => t.replace(/[AB]: /g, "").trim();
+const exHz = (e) => (typeof e === "string" ? e.split(" | ")[0] : e?.hz || "");
 async function sha12(text) {
   const buf = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(text));
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 12);
@@ -42,7 +43,7 @@ async function load(book, n) {
       lines: t.lines.map(([who, hz, py, en]) => ({ who, hz, py, en })),
     };
   });
-  const said = [...texts.flatMap((t) => t.lines.map((l) => l.hz)), ...r.notes.flatMap((x) => x.examples || [])].map(clean);
+  const said = [...texts.flatMap((t) => t.lines.map((l) => l.hz)), ...r.notes.flatMap((x) => x.examples || []).map(exHz)].map(clean);
   const urls = {};
   for (const t of new Set(said)) {
     try {

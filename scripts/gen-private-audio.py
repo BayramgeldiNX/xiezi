@@ -32,7 +32,7 @@ def collect():
             for t in lesson.get("texts", []):
                 texts.update(clean(line[1]) for line in t["lines"])
             for n in lesson.get("notes", []):
-                texts.update(clean(e) for e in n.get("examples", []))
+                texts.update(clean(e.split(" | ")[0] if isinstance(e, str) else e["hz"]) for e in n.get("examples", []))
     return sorted(t for t in texts if t)
 
 

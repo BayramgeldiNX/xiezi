@@ -135,3 +135,35 @@ export async function lookup(word) {
     return [];
   }
 }
+
+// A short English meaning for a word: the book's first, then CC-CEDICT's first sense or two,
+// without cross-references or long notes. "" when unknown (also offline).
+export async function shortSense(word) {
+  try {
+    if (DICT[word]?.en) return DICT[word].en;
+    const en = (await cedict(word))[0]?.en || "";
+    const parts = en.split("; ").map((s) => s.replace(/\s*\([^)]*\)/g, "").replace(/\s*\S*\[[^\]]*\]/g, "").trim()).filter(Boolean);
+    let out = parts[0] || "";
+    if (parts[1] && out.length + parts[1].length < 24) out += "; " + parts[1];
+    return out;
+  } catch { return ""; }
+}
+
+// Word-by-word English for a sentence with no translation: longest dictionary words first.
+// [{ w, en }] for each Chinese word (punctuation skipped).
+export async function glossWords(hz) {
+  const s = [...hz], out = [];
+  for (let i = 0; i < s.length; ) {
+    if (!/\p{Script=Han}/u.test(s[i])) { i++; continue; }
+    let hit = null;
+    for (let n = Math.min(4, s.length - i); n >= 1 && !hit; n--) {
+      const w = s.slice(i, i + n).join("");
+      if (n > 1 && !/^\p{Script=Han}+$/u.test(w)) continue;
+      const en = await shortSense(w);
+      if (en || n === 1) hit = { w, en };
+    }
+    out.push(hit);
+    i += [...hit.w].length;
+  }
+  return out;
+}

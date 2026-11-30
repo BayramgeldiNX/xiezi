@@ -39,7 +39,7 @@ for (const f of fs.readdirSync(PRIVATE).filter((f) => f.endsWith(".json"))) {
       texts: str(JSON.stringify(lesson.texts || [])),
       notes: str(JSON.stringify(lesson.notes || [])),
     });
-    const said = [...(lesson.texts || []).flatMap((t) => t.lines.map((l) => l[1])), ...(lesson.notes || []).flatMap((x) => x.examples || [])].map(clean);
+    const said = [...(lesson.texts || []).flatMap((t) => t.lines.map((l) => l[1])), ...(lesson.notes || []).flatMap((x) => x.examples || []).map((e) => (typeof e === "string" ? e.split(" | ")[0] : e.hz))].map(clean);
     const a = {};
     let size = 0;
     for (const t of new Set(said)) {
