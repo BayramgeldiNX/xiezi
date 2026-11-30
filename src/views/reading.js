@@ -175,12 +175,13 @@ export function orderGame(ui, sentences, opts = {}) {
     kind: "order", title: "Build the sentence", head: "组句 · Build the sentence", scoreNote: "first try",
     items: opts.all ? buildable(sentences) : opts.round || (() => pickRound(buildable(sentences), (s) => "o:" + s.hz, progress.get, 8)),
     label: (s) => s.hz, then: opts.then, host: ui.body, back: ui.goBack, lesson: ui.lesson(), pinyin: { annotateText: false },
+    skip: "不知道 · Don't know",
     ask(s, q) {
       let pool = shuffle(s.parts.map((t, i) => ({ t, i })));
       // Never start already in order.
       if (pool.every((p, k) => p.i === k)) pool = pool.reverse();
       const picked = [];
-      let tries = 0;
+      let tries = 0, answered = false;
       q.draw(`<p class="prompt-big" style="font-size:1.2rem">${esc(s.en)}</p>
         <div class="controls"><button class="btn" type="button" data-say="${esc(s.hz)}">${icon("speaker")} Hint: listen</button></div>
         <div class="build" id="oAnswer" aria-label="Your sentence"></div>
@@ -200,9 +201,11 @@ export function orderGame(ui, sentences, opts = {}) {
       };
       // Tries until it is right: right the first time counts, put right later is done for the lesson.
       const check = () => {
+        if (answered) return;
         const ok = picked.map((p) => p.t).join("") === s.parts.join("");
         tries++;
         if (ok) {
+          answered = true;
           progress.record("o:" + s.hz, { ok: tries === 1, miss: tries - 1, fix: tries > 1 }, { sfx: "right" });
           st.style.color = "";
           st.textContent = tries === 1 ? "对了！Correct!" : "对了！Got it.";
@@ -219,6 +222,25 @@ export function orderGame(ui, sentences, opts = {}) {
         }
       };
       draw();
+      // Give up: show the order and explain it word by word.
+      return {
+        skip() {
+          if (answered) return;
+          answered = true;
+          progress.record("o:" + s.hz, { ok: false, miss: 1 });
+          st.style.color = "";
+          st.textContent = "No problem. Here is the answer.";
+          ans.innerHTML = s.parts.map((t) => `<button type="button" class="chip on" disabled>${esc(t)}<span class="c-py">${pyOf(t)}</span></button>`).join("");
+          poolEl.innerHTML = "";
+          const gloss = s.parts.filter((t) => DICT[t] && /[㐀-鿿]/.test(t))
+            .map((t) => `<span class="hz">${esc(t)}</span> <span class="py">${tonePy(DICT[t].py)}</span> ${esc(DICT[t].en)}`).join(" · ");
+          reveal.innerHTML = `<span class="hz" style="font-size:1.3rem">${s.hz}</span> <span class="py">${tonePy(s.py)}</span>
+            <div class="why"><p><span class="why-lbl">Means</span> ${esc(s.en)}</p>${gloss ? `<p><span class="why-lbl">Word by word</span> ${gloss}</p>` : ""}</div>`;
+          reveal.hidden = false;
+          q.done(false);
+          say(s.hz);
+        },
+      };
     },
   });
 }

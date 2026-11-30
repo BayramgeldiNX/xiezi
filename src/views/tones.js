@@ -8,6 +8,7 @@ import * as progress from "../progress/store.js";
 import { runRound } from "./quiz-round.js";
 
 const TONE_NAMES = ["", "1st · high, flat", "2nd · rising", "3rd · dip", "4th · falling"];
+const TONE_FEEL = ["", "Starts high and stays high and level, like singing one note.", "Rises from middle to high, like asking “What?”", "Dips low, then may rise a little; in fast speech it often stays low.", "Falls sharply from high to low, like a firm “No!”"];
 const TONE_PATHS = ["", "M4 6 L40 6", "M4 20 L40 4", "M4 10 L18 22 L40 4", "M4 4 L40 22"];
 const shape = (t, cls = "") => `<svg class="tone-shape ${cls}" viewBox="0 0 44 26" aria-hidden="true"><path d="${TONE_PATHS[t]}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
@@ -59,7 +60,7 @@ function toneRound(src) {
   runRound({
     kind: "tones", title: "Tones", head: "声调 · Tones", items: () => toneQuestions(src), session: { set: src },
     host: () => $(tOpts.host), back: () => (tOpts.back ? tOpts.back() : tonesIntro()), lesson: tOpts.lesson, then: tOpts.then,
-    toggles: false, label: (q) => q.hz, perfect: "全对！Quán duì! Perfect ears!",
+    toggles: false, skip: "不知道 · Don't know", label: (q) => q.hz, perfect: "全对！Quán duì! Perfect ears!",
     missedHtml: (q) => `${q.hz} <span class="py">${tonePy(addTone(q.plain, q.tone))}</span> ${sayBtns(q.say, q.plain, true)}`,
     more: [{ label: "Choose a set", run: () => tonesIntro() }], key: tonesKey,
     ask(x, q) {
@@ -73,27 +74,32 @@ function toneRound(src) {
         <div class="status" id="toneStatus" aria-live="polite">Which tone do you hear?</div>
         <div class="answer" id="toneAnswer" hidden></div>`);
       const el = q.el, st = $("#toneStatus", el), ans = $("#toneAnswer", el);
-      $$(".tone-opt", el).forEach((b) => b.addEventListener("click", () => {
-        const t = +b.dataset.t, ok = t === x.tone;
+      // t = the chosen tone, or null for Don't know.
+      const answer = (t) => {
+        const ok = t === x.tone, name = TONE_NAMES[x.tone].split(" · ")[0];
         $$(".tone-opt", el).forEach((o) => {
           o.disabled = true;
           if (+o.dataset.t === x.tone) o.classList.add("right");
-          else if (o === b) o.classList.add("wrong");
+          else if (+o.dataset.t === t) o.classList.add("wrong");
         });
         progress.record("t:" + x.hz, { ok, miss: ok ? 0 : 1 });
-        st.style.color = ok ? "" : "var(--cinnabar)";
-        st.textContent = ok ? "对了！Duì le! Correct!" : `Not quite. It's the ${TONE_NAMES[x.tone].split(" · ")[0]} tone.`;
+        st.style.color = ok || t === null ? "" : "var(--cinnabar)";
+        st.textContent = ok ? "对了！Duì le! Correct!" : t === null ? `No problem. It's the ${name} tone.` : `Not quite. It's the ${name} tone.`;
         ans.innerHTML = `<span class="hz">${x.hz}</span><span class="py">${tonePy(addTone(x.plain, x.tone))}</span>${sayBtns(x.say, x.plain, true)}`;
-        if (!ok) ans.insertAdjacentHTML("afterend", compareHtml(x, t));
+        if (t === null) ans.insertAdjacentHTML("beforeend", `<div class="why"><p><span class="why-lbl">How it sounds</span> ${shape(x.tone, "t" + x.tone)} ${TONE_FEEL[x.tone]}</p></div>`);
+        else if (!ok) ans.insertAdjacentHTML("afterend", compareHtml(x, t));
         ans.hidden = false;
         q.done(ok);
-        if (!ok) {
+        if (t === null) sayLater(x.say, { ms: 350, auto: false });
+        else if (!ok) {
           // Your pick, then the right one, so the two can be compared straight away.
           const mine = toneSample(x.plain, t);
           if (mine) autoSay(mine).then((done) => { if (done && el.isConnected) sayLater(x.say, { ms: 350, auto: false }); });
         }
-      }));
+      };
+      $$(".tone-opt", el).forEach((b) => b.addEventListener("click", () => answer(+b.dataset.t)));
       sayLater(x.say);
+      return { skip: () => answer(null) };
     },
   });
 }

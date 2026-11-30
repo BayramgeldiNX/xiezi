@@ -261,6 +261,7 @@ details.panel p { margin: 0; }
 .answer .why p { margin: 2px 0; }
 .answer .why .hz { font-size: 1.05em; font-weight: 400; }
 .answer .why .why-lbl { color: var(--ink); font-weight: 600; margin-right: 4px; }
+.answer .why .tone-shape { width: 32px; height: 19px; vertical-align: middle; margin-right: 4px; }
 
 /* ---------- Question screens: the question in the middle, Next under the thumb ---------- */
 .q-stage { display: grid; gap: 12px; justify-items: center; align-content: center; width: 100%; max-width: 560px; min-height: 96px; }
