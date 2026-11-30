@@ -162,3 +162,39 @@ describe("reportHtml", () => {
   });
   it("clock", () => { expect(clock(65)).toBe("01:05"); });
 });
+
+describe("marked questions", () => {
+  const lessonName = (id) => `Lesson ${id}`;
+  it("lists a marked question even when it was answered right, with an explanation", () => {
+    const p = paper(), h = mod.markedHtml(p, A, { 1: true }, lessonName);
+    expect(h).toContain("✓ Right");
+    expect(h).toContain("xr-expl");
+    expect(h).toContain("#/lesson/b/1/exercises");
+    expect(h).not.toContain("l:你");
+  });
+  it("shows wrong ones as wrong, grouped by part, and nothing for unmarked", () => {
+    const p = paper(), h = mod.markedHtml(p, A, { 2: true, 3: true, 4: false }, lessonName);
+    expect(h).toContain("✗ Wrong");
+    expect(h).toContain("I am fine");
+    expect(h.match(/xr-mpart/g)).toHaveLength(2);
+    expect(mod.markedHtml(p, A, {}, lessonName)).toBe("");
+  });
+  it("mistakes carry the explanation too", () => {
+    const p = paper();
+    expect(mistakesHtml(p, A, grade(p, A))).toContain("xr-expl");
+  });
+  it("marks never change the score, the saved result or the records", () => {
+    const book = { id: "b" }, test = { id: "s1", cn: "小测", en: "Quiz" };
+    const run = (p) => { const c = { save: [], rec: [] }; const out = commit({ book, test, paper: p, answers: A, secs: 5, marks: { 1: true, 2: true } }, { prior: () => null, save: (...a) => (c.save.push(a), {}), record: (k, r) => c.rec.push([k, r]), session: () => {} }); return { c, out }; };
+    const x = run(paper()), y = (() => { const c = { save: [], rec: [] }; const p = paper(); const out = commit({ book, test, paper: p, answers: A, secs: 5 }, { prior: () => null, save: (...a) => (c.save.push(a), {}), record: (k, r) => c.rec.push([k, r]), session: () => {} }); return { c, out }; })();
+    expect(x.out.g.total).toBe(y.out.g.total);
+    expect(x.c.rec).toEqual(y.c.rec);
+    expect(x.c.save[0][2].total).toBe(y.c.save[0][2].total);
+  });
+  it("judge, fill and hear explain what they are about", () => {
+    const j = { n: 1, kind: "judge", shape: "choice", lesson: "b/1", context: ["我是学生。"], text: "我是老师。", options: ["对", "错"], answer: 1 };
+    expect(mod.explainHtml(j, 0, (x) => x)).toContain("false (错)");
+    const f = { n: 2, kind: "fill", shape: "choice", lesson: "b/1", text: "我___你", options: ["爱", "好"], answer: 0 };
+    expect(mod.sentencesOf(f)).toEqual(["我爱你"]);
+  });
+});

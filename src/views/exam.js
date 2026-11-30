@@ -233,7 +233,7 @@ function cover() {
         const n = Object.values(test.counts[id]).reduce((a, b) => a + b, 0), p = PART_NAMES[id];
         return `<tr><td>${NUM[i + 1]}</td><td>${p[0]} <span class="muted">${p[1]}</span></td><td class="num">${n}</td></tr>`;
       }).join("")}<tr class="ex-sum"><td></td><td>${test.total} questions · ${test.minutes} minutes</td><td></td></tr></tbody></table>
-      <ul class="ex-rules"><li>No help: nothing is marked until you hand in.</li><li>Each recording plays twice and is not replayed.</li>
+      <ul class="ex-rules"><li>No help: nothing is marked until you hand in. Questions you mark get an explanation then.</li><li>Each recording plays twice and is not replayed.</li>
         <li>A finished part cannot be reopened.</li><li>Leaving saves the test and stops the clock.</li></ul>
       ${other}
       <div class="controls ex-go">
@@ -287,7 +287,7 @@ function question() {
     <div class="ex-stage" id="exStage"></div>
     <div class="controls dock ex-dock">
       <button class="btn ghost" type="button" id="exPrev" ${!run.pos ? "hidden" : ""}>Back</button>
-      <button class="btn ghost" type="button" id="exMark" aria-pressed="${!!run.marks[q.n]}">Mark</button>
+      <button class="btn ghost" type="button" id="exMark" title="Marked questions are explained after hand-in" aria-pressed="${!!run.marks[q.n]}">Mark</button>
       <button class="btn primary" type="button" id="exNext">${last ? (run.part === run.paper.parts.length - 1 ? "交卷 Hand in" : "Finish part") : "Next"}</button>
     </div>
   </div>`;
@@ -510,7 +510,7 @@ function finish(timeUp) {
   const show = () => {
     if (S !== me) return;
     showResult({
-      book, test, paper: run.paper, answers: run.answers, secs: Math.round(run.spent / 1000), timeUp: !!timeUp, host,
+      book, test, paper: run.paper, answers: run.answers, secs: Math.round(run.spent / 1000), timeUp: !!timeUp, host, marks: { ...run.marks },
       again: () => { if (S === me) { clearSaved(); me.run = null; me.over = false; me.last = null; render(); } },
     });
     scrollTo(0, 0);

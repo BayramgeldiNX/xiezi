@@ -38,6 +38,15 @@
 .xr-ask p { margin: 0 0 4px; }
 .xr-row { margin: 0; display: grid; grid-template-columns: 7.5em 1fr; gap: 8px; }
 .xr-row.ok span:last-child { color: var(--jade); font-weight: 700; }
+.xr-mh { flex-wrap: wrap; }
+.xr-tag { margin-left: auto; font-weight: 700; }
+.xr-tag.ok { color: var(--jade); }
+.xr-tag.no { color: var(--cinnabar); }
+.xr-note { margin: 0; font-size: .875rem; }
+.xr-expl { margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--line2); display: grid; gap: 4px; color: var(--muted); font-size: .875rem; }
+.xr-xs { margin: 0; overflow-wrap: anywhere; }
+.xr-xz { color: var(--ink); }
+.xr-xl a { color: var(--muted); }
 .xr-lab { color: var(--muted); font-size: .875rem; }
 .xr-opts { display: grid; gap: 8px; }
 .xr-opt { white-space: normal; text-align: left; justify-content: flex-start; }

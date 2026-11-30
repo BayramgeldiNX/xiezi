@@ -10,6 +10,9 @@ import { PARTS } from "../exam/plan.js";
 import * as progress from "../progress/store.js";
 import { sfx } from "../lib/sfx.js";
 import { openReport, clock } from "./exam-report.js";
+import { pyOf, enOf, enReady } from "../lib/qpinyin.js";
+import { tonePy } from "../lib/pinyin.js";
+import { DICT } from "../data/index.js";
 
 export { clock };
 
@@ -50,22 +53,68 @@ const asked = (q) => q.shape === "write"
   : lines(q).map((l) => `<p>${esc(l)}</p>`).join("");
 const mine = (q, a) => q.shape === "choice" ? (Number.isInteger(a) ? esc(q.options[a]) : null)
   : q.shape === "order" ? (isAnswered(q, a) ? esc(a.join("") + (q.tail || "")) : null)
-  : "not written correctly";
+  : a === true ? "written correctly" : "not written correctly";
 const rightOf = (q) => q.shape === "choice" ? esc(q.options[q.answer]) : q.shape === "order" ? esc(q.answer.join("") + (q.tail || "")) : `${esc(q.word)} <span class="muted">${esc(q.py || "")} ${esc(q.en || "")}</span>`;
 
-export function mistakesHtml(paper, answers, g) {
-  const miss = new Set(g.missed);
+/* ---------- Explanation (built only from the app's own data; never changes a score) ---------- */
+const strip = (l) => l.replace(/^男：/, "");
+const HAS_HAN = /\p{Script=Han}/u;
+const rightText = (q) => (q.shape === "choice" ? q.options[q.answer] : q.shape === "order" ? q.answer.join("") + (q.tail || "") : q.word);
+// The sentences a question is about (Chinese only); each one is shown with pinyin and English.
+export function sentencesOf(q) {
+  const r = rightText(q);
+  switch (q.kind) {
+    case "sentence": return [q.audio[0]];
+    case "dialog": return q.audio.map(strip);
+    case "fill": case "blank": return [(q.text || "").replace("___", r)];
+    case "judge": return [...(q.context || []), q.text];
+    case "reply": return [q.text, r];
+    case "text": return [q.text, r].filter((x) => HAS_HAN.test(x || ""));
+    case "order": return [r];
+    default: return [];
+  }
+}
+// The one word a question is about (hear, meaning, pick, fill, hand), or "".
+export const wordOf = (q) => (q.kind === "hear" ? q.audio[0] : q.kind === "meaning" ? q.text : q.kind === "hand" ? q.word : q.kind === "pick" || q.kind === "fill" ? rightText(q) : "");
+const wordLine = (w) => { const d = DICT[w]; return `<span class="xr-xz">${esc(w)}</span>${d?.py ? ` <span class="xr-xp">${tonePy(esc(d.py))}</span>` : ""}${d?.en ? ` · ${esc(d.en)}` : ""}`; };
+
+export function explainHtml(q, a, lessonName) {
+  const rows = [];
+  for (const hz of sentencesOf(q)) {
+    const en = enOf(hz) || (q.kind === "order" ? q.en || "" : "");
+    rows.push(`<p class="xr-xs"><span class="xr-xz">${esc(hz)}</span> <span class="xr-xp">${pyOf(hz)}</span><br><span class="xr-xe" data-en="${esc(hz)}">${esc(en)}</span></p>`);
+  }
+  const w = wordOf(q);
+  if (w) rows.push(`<p class="xr-xs">${wordLine(w)}</p>`);
+  if (q.kind === "judge") rows.push(`<p class="xr-xs">The statement is ${q.answer === 0 ? "true (对)" : "false (错)"}.</p>`);
+  const pick = q.shape === "choice" && Number.isInteger(a) && a !== q.answer ? q.options[a] : null;
+  if (pick && ["hear", "pick", "fill"].includes(q.kind) && DICT[pick]) rows.push(`<p class="xr-xs xr-xw">You chose ${wordLine(pick)}</p>`);
+  const l = lessonName(q.lesson);
+  rows.push(`<p class="xr-xs xr-xl"><a href="#/lesson/${esc(q.lesson)}/exercises">${esc(l)}</a></p>`);
+  return `<div class="xr-expl">${rows.join("")}</div>`;
+}
+
+// English lines arrive after the page (the sentence translations load on demand).
+const fillEn = (root) => enReady().then(() => root.isConnected && root.querySelectorAll("[data-en]").forEach((el) => { if (!el.textContent) el.textContent = enOf(el.dataset.en); }));
+
+// One question as a list item: shared by the mistakes and the marked lists.
+function itemHtml(q, a, lessonName) {
+  const m = mine(q, a), ok = isRight(q, a);
+  return `<li><div class="xr-mh"><b>${q.n}</b><span>${esc(KIND[q.kind] || q.kind || "")}</span><span class="xr-tag ${ok ? "ok" : "no"}">${ok ? "✓ Right" : "✗ Wrong"}</span></div><div class="xr-ask">${asked(q)}</div>
+    <p class="xr-row"><span class="xr-lab">Your answer</span><span>${m ?? '<i class="muted">no answer</i>'}</span></p>
+    <p class="xr-row ok"><span class="xr-lab">Right answer</span><span>${rightOf(q)}</span></p>${explainHtml(q, a, lessonName)}</li>`;
+}
+function listHtml(paper, answers, want, lessonName) {
   return paper.parts.map((p, pi) => {
-    const qs = p.questions.filter((q) => miss.has(q.n));
+    const qs = p.questions.filter((q) => want.has(q.n));
     if (!qs.length) return "";
-    return `<section class="xr-mpart"><h3>${esc(p.cn || PARTS[pi]?.cn)} <span class="muted">${esc(p.en || PARTS[pi]?.en)}</span></h3><ol class="xr-miss">${qs.map((q) => {
-      const a = answers[q.n], m = mine(q, a);
-      return `<li><div class="xr-mh"><b>${q.n}</b><span>${esc(KIND[q.kind] || q.kind || "")}</span></div><div class="xr-ask">${asked(q)}</div>
-        <p class="xr-row"><span class="xr-lab">Your answer</span><span>${m ?? '<i class="muted">no answer</i>'}</span></p>
-        <p class="xr-row ok"><span class="xr-lab">Right answer</span><span>${rightOf(q)}</span></p></li>`;
-    }).join("")}</ol></section>`;
+    return `<section class="xr-mpart"><h3>${esc(p.cn || PARTS[pi]?.cn)} <span class="muted">${esc(p.en || PARTS[pi]?.en)}</span></h3><ol class="xr-miss">${qs.map((q) => itemHtml(q, answers[q.n], lessonName)).join("")}</ol></section>`;
   }).join("");
 }
+const noName = (id) => id;
+export const mistakesHtml = (paper, answers, g, lessonName = noName) => listHtml(paper, answers, new Set(g.missed), lessonName);
+// Marked questions, right or wrong: only for the learner's own review, never part of the score.
+export const markedHtml = (paper, answers, marks = {}, lessonName = noName) => listHtml(paper, answers, new Set(Object.keys(marks).filter((n) => marks[n]).map(Number)), lessonName);
 
 // Practice only: the check for one retried question. Nothing in this section saves or records anything.
 export const retryOk = (q, picked) => (q.shape === "choice" ? picked === q.answer : Array.isArray(picked) && picked.join("") === q.answer.join(""));
@@ -126,7 +175,7 @@ function retry(host, items, back) {
 
 /* ---------- The page ---------- */
 export function showResult(ctx) {
-  const { book, test, paper, answers, secs, timeUp, host, again } = ctx;
+  const { book, test, paper, answers, secs, timeUp, host, again, marks = {} } = ctx;
   const { g, isBest, prev, result, again: repeat } = commit(ctx);
   const prevTotal = Number(prev?.total) || 0;
   const reduce = !!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -134,7 +183,8 @@ export function showResult(ctx) {
   const retryQs = missedQs.filter((q) => q.shape !== "write");
   const weak = g.weak.filter((w) => w.lost > 0).slice(0, 3);
   const lessonName = (id) => { const l = book.lessons.find((x) => x.id === id); return l ? `Lesson ${l.n}${l.title ? " · " + l.title : ""}` : id; };
-  let showMiss = false, skipAnim = !!repeat;
+  const markedQs = paper.parts.flatMap((p) => p.questions).filter((q) => marks[q.n]);
+  let showMiss = false, showMarked = false, skipAnim = !!repeat;
 
   function page() {
     host.innerHTML = `<div class="panel xr-page">
@@ -147,12 +197,16 @@ export function showResult(ctx) {
       ${weak.length ? `<div class="xr-weak"><h3>Worth another look</h3>${weak.map((w) => `<a class="xr-wl" href="#/lesson/${esc(w.lesson)}/exercises"><span>${esc(lessonName(w.lesson))}</span><span class="muted">lost ${w.lost} points</span></a>`).join("")}</div>` : ""}
       <div class="controls xr-btns"><button class="btn primary big" type="button" id="xrReport">成绩单 Score report</button>
         ${missedQs.length ? `<button class="btn big" type="button" id="xrMiss">See mistakes (${missedQs.length})</button>` : ""}
+        ${markedQs.length ? `<button class="btn big" type="button" id="xrMarked">Marked (${markedQs.length})</button>` : ""}
         <button class="btn big" type="button" id="xrAgain">Take it again</button><a class="btn big" href="#/book/${esc(book.id)}">Back to the book</a></div>
-      <div id="xrMissBox" class="xr-missbox" ${showMiss ? "" : "hidden"}>${missedQs.length ? mistakesHtml(paper, answers, g) : ""}${retryQs.length ? `<div class="controls"><button class="btn" type="button" id="xrRetry">Retry missed (${retryQs.length})</button></div>` : ""}</div></div>`;
+      <div id="xrMissBox" class="xr-missbox" ${showMiss ? "" : "hidden"}>${missedQs.length ? mistakesHtml(paper, answers, g, lessonName) : ""}${retryQs.length ? `<div class="controls"><button class="btn" type="button" id="xrRetry">Retry missed (${retryQs.length})</button></div>` : ""}</div>
+      <div id="xrMarkBox" class="xr-missbox" ${showMarked ? "" : "hidden"}>${markedQs.length ? `<p class="muted xr-note">Marked questions with a short explanation, right or wrong. They do not change your score.</p>${markedHtml(paper, answers, marks, lessonName)}` : ""}</div></div>`;
     const $ = (s) => host.querySelector(s);
+    fillEn(host);
     $("#xrAgain").onclick = () => again?.();
     $("#xrReport").onclick = () => openReport(host, { book, test, result, back: () => { skipAnim = true; page(); } });
     $("#xrMiss")?.addEventListener("click", () => { const b = $("#xrMissBox"); b.hidden = !b.hidden; showMiss = !b.hidden; if (showMiss) b.scrollIntoView?.({ behavior: reduce ? "auto" : "smooth", block: "start" }); });
+    $("#xrMarked")?.addEventListener("click", () => { const b = $("#xrMarkBox"); b.hidden = !b.hidden; showMarked = !b.hidden; if (showMarked) b.scrollIntoView?.({ behavior: reduce ? "auto" : "smooth", block: "start" }); });
     $("#xrRetry")?.addEventListener("click", () => retry(host, retryQs, () => { skipAnim = true; showMiss = true; page(); }));
     play();
   }
