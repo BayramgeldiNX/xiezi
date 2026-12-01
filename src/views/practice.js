@@ -128,7 +128,7 @@ export function runMode(host, mode, ctx) {
 }
 
 /* ---------- Exercise builders (also used by the book Review) ---------- */
-const reveal = (w) => `<span class="hz">${w.w}</span> <span class="py c-py">${tonePy(w.py)}</span> <span class="muted">${esc(w.en)}</span> ${sayBtns(w.w, w.py, true)}`;
+const reveal = (w) => `<span class="hz">${charLinks(w.w)}</span> <span class="py c-py">${tonePy(w.py)}</span> <span class="muted">${esc(w.en)}</span> ${sayBtns(w.w, w.py, true)}`;
 
 // Four choices for a word: the word and 3 others with a different label.
 function wordChoices(w, pool, label) {
