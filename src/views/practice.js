@@ -2,7 +2,7 @@
 // openPractice(host, skill, ctx) shows a skill's exercises for ctx.words inside `host`.
 // Every exercise can also run on its own with fixed items and a `then` callback, so the
 // book Review can chain several of them into one mixed session.
-import { $, $$, esc, shuffle, directionPicker } from "../lib/util.js";
+import { $, $$, esc, shuffle, directionPicker, store } from "../lib/util.js";
 import { tonePy } from "../lib/pinyin.js";
 import { matchesWord } from "../lib/search.js";
 import { say, autoSay, sayLater, sayBtns, stopSpeech } from "../lib/speech.js";
@@ -19,7 +19,7 @@ import { charLinks } from "./charsheet.js";
 import { cardsOpen } from "./cards.js";
 import { tonesIntro } from "./tones.js";
 import { lessonContent } from "../sync/content.js";
-import { enOf, enReady } from "../lib/qpinyin.js";
+import { enOf, enReady, pyOf } from "../lib/qpinyin.js";
 import { glossWords } from "../lib/dict.js";
 import { showWhy } from "../lib/explain.js";
 import { keyOf } from "../lib/explain-key.js";
@@ -264,8 +264,14 @@ function grammarNotes() {
   const L = thisLesson();
   const drills = L ? grammarOf([L]) : [];
   const points = L?.grammar || [];
-  body().innerHTML = `<div class="panel gr">
-    <span class="lbl">语法 · Grammar</span>
+  // Pinyin and English switches, shared with the Read texts (xz-reader).
+  const prefs = store.get("xz-reader", { py: true, en: false });
+  body().innerHTML = `<div class="panel gr ${prefs.py ? "" : "hide-py"}">
+    <div class="gr-top"><span class="lbl">语法 · Grammar</span>
+      <div class="seg" role="group" aria-label="Show">
+        <button type="button" data-gpref="py" aria-pressed="${prefs.py}">拼 Pinyin</button>
+        <button type="button" data-gpref="en" aria-pressed="${prefs.en}">英 English</button>
+      </div></div>
     ${points.length ? `<section class="gr-note">
       <h3>Practice</h3>
       <ul>${points.map((g) => `<li><b>${esc(g.point)}</b> <span class="muted">${esc(g.en)}</span></li>`).join("")}</ul>
@@ -281,18 +287,30 @@ function grammarNotes() {
     if (!slot.isConnected) return; // already moved on, for example into the questions
     const notes = b.notes || [];
     slot.innerHTML = notes.length ? notes.map((x, i) => `<section class="gr-note">
-      <h3><span class="gr-n">${i + 1}</span> ${esc(x.cn)}</h3>
+      <h3><span class="gr-n">${i + 1}</span> <span class="gr-ex"><span>${esc(x.cn)}</span><span class="q-py">${pyOf(x.cn)}</span></span></h3>
       <p>${esc(x.en)}</p>
-      <ul>${(x.examples || []).map(exampleOf).map((e) => `<li><span class="hz">${charLinks(e.hz)}</span> ${sayBtns(e.hz, "example", true)}
+      <ul>${(x.examples || []).map(exampleOf).map((e) => `<li><span class="gr-ex"><span class="hz">${charLinks(e.hz)}</span><span class="q-py">${pyOf(e.hz)}</span></span> ${sayBtns(e.hz, "example", true)}
         <button class="say sm gr-en-btn" type="button" data-gr-en="${esc(e.hz)}"${e.en ? ` data-en="${esc(e.en)}"` : ""} aria-pressed="false" aria-label="English">英</button>
         <span class="gr-en" hidden></span></li>`).join("")}</ul>
     </section>`).join("") : bookNote(b) || (points.length ? "" : `<p>No grammar notes for this lesson yet.</p>`);
+    if (prefs.en) $$("[data-gr-en]", slot).forEach((x) => showEn(x, true));
   };
   // 英: the example's English under it (or, with no translation, its meaning word by word).
-  $(".panel.gr", body()).addEventListener("click", async (ev) => {
+  const panel = $(".panel.gr", body());
+  panel.addEventListener("click", (ev) => {
     const btn = ev.target.closest?.("[data-gr-en]");
-    if (!btn) return;
-    const line = btn.nextElementSibling, open = btn.getAttribute("aria-pressed") !== "true";
+    if (btn) showEn(btn, btn.getAttribute("aria-pressed") !== "true");
+  });
+  $$("[data-gpref]", panel).forEach((b) => b.addEventListener("click", () => {
+    const k = b.dataset.gpref;
+    prefs[k] = !prefs[k];
+    store.set("xz-reader", prefs);
+    b.setAttribute("aria-pressed", prefs[k]);
+    panel.classList.toggle("hide-py", !prefs.py);
+    if (k === "en") $$("[data-gr-en]", panel).forEach((x) => showEn(x, prefs.en));
+  }));
+  async function showEn(btn, open) {
+    const line = btn.nextElementSibling;
     btn.setAttribute("aria-pressed", open);
     line.hidden = !open;
     if (!open || line.dataset.done) return;
@@ -306,7 +324,7 @@ function grammarNotes() {
       line.innerHTML = words.length ? `<span class="gr-gl-l">Word by word</span> ${words.map((w) => `<span class="gr-gl"><b>${esc(w.w)}</b> ${esc(w.en || "?")}</span>`).join("")}` : "No English yet.";
     }
     line.dataset.done = "1";
-  });
+  }
   lessonContent(P.ctx.book, P.ctx.lesson).then(fill, () => fill({ status: "error" }));
 }
 

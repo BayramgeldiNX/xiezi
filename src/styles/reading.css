@@ -55,3 +55,7 @@
 .gr-note li .gr-en[hidden] { display: none; }
 .gr-gl-l { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; opacity: .8; }
 .gr-gl b { color: var(--ink); font-weight: 600; margin-right: 2px; }
+.gr-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.gr-ex { display: inline-flex; flex-direction: column; }
+.gr-ex .q-py { margin: 0; font-size: .875rem; font-weight: 400; }
+.gr-note h3 .gr-ex .q-py { font-size: .8125rem; }
