@@ -66,6 +66,15 @@
 
 /* ---------- Base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
+/* Installed on a PC with the title bar hidden (Window Controls Overlay): everything that
+   already keeps clear of a phone's notch keeps clear of the window buttons the same way,
+   and the empty band at the top drags the window. */
+.titlebar { display: none; }
+@media (display-mode: window-controls-overlay) {
+  :root { --safe-t: env(titlebar-area-height, 32px); }
+  .titlebar { display: block; position: fixed; z-index: 100; top: env(titlebar-area-y, 0); left: env(titlebar-area-x, 0);
+    width: env(titlebar-area-width, 100%); height: env(titlebar-area-height, 32px); app-region: drag; -webkit-app-region: drag; }
+}
 html { -webkit-text-size-adjust: 100%; touch-action: manipulation; scroll-padding-top: var(--safe-t); }
 body { margin: 0; color: var(--ink); background: var(--paper); font-family: var(--body); font-size: 1rem; line-height: 1.5; min-height: 100dvh; -webkit-tap-highlight-color: transparent; overscroll-behavior-y: contain; -webkit-font-smoothing: antialiased; }
 [hidden] { display: none !important; }

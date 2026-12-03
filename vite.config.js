@@ -21,6 +21,9 @@ export default defineConfig({
         lang: "en",
         start_url: base,
         scope: base,
+        // Windows/desktop installs: no title bar, the app runs up to the top and the
+        // window buttons float over it (index.html .titlebar is the drag strip).
+        display_override: ["window-controls-overlay"],
         display: "standalone",
         orientation: "any",
         background_color: "#fbf1d9",
