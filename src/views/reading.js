@@ -209,7 +209,7 @@ export function orderGame(ui, sentences, opts = {}) {
           progress.record("o:" + s.hz, { ok: tries === 1, miss: tries - 1, fix: tries > 1 }, { sfx: "right" });
           st.style.color = "";
           st.textContent = tries === 1 ? "对了！Correct!" : "对了！Got it.";
-          reveal.innerHTML = `<span class="hz" style="font-size:1.3rem">${s.hz}</span> <span class="py">${tonePy(s.py)}</span>`;
+          reveal.innerHTML = `<span class="hz" style="font-size:1.3rem">${charLinks(s.hz)}</span> <span class="py">${tonePy(s.py)}</span>`;
           reveal.hidden = false;
           poolEl.innerHTML = "";
           $$(".chip", ans).forEach((c) => (c.disabled = true));
@@ -233,8 +233,8 @@ export function orderGame(ui, sentences, opts = {}) {
           ans.innerHTML = s.parts.map((t) => `<button type="button" class="chip on" disabled>${esc(t)}<span class="c-py">${pyOf(t)}</span></button>`).join("");
           poolEl.innerHTML = "";
           const gloss = s.parts.filter((t) => DICT[t] && /[㐀-鿿]/.test(t))
-            .map((t) => `<span class="hz">${esc(t)}</span> <span class="py">${tonePy(DICT[t].py)}</span> ${esc(DICT[t].en)}`).join(" · ");
-          reveal.innerHTML = `<span class="hz" style="font-size:1.3rem">${s.hz}</span> <span class="py">${tonePy(s.py)}</span>
+            .map((t) => `<span class="hz">${charLinks(esc(t))}</span> <span class="py">${tonePy(DICT[t].py)}</span> ${esc(DICT[t].en)}`).join(" · ");
+          reveal.innerHTML = `<span class="hz" style="font-size:1.3rem">${charLinks(s.hz)}</span> <span class="py">${tonePy(s.py)}</span>
             <div class="why"><p><span class="why-lbl">Means</span> ${esc(s.en)}</p>${gloss ? `<p><span class="why-lbl">Word by word</span> ${gloss}</p>` : ""}</div>`;
           reveal.hidden = false;
           q.done(false);
