@@ -72,10 +72,24 @@ export async function initSync() {
   if (!syncAvailable) return;
   try {
     const { auth, A } = await load();
-    A.onAuthStateChanged(auth, (user) => (user ? start(user) : stop()));
+    A.onAuthStateChanged(auth, (user) => {
+      if (!user) return stop();
+      start(user);
+      checkStillAllowed(user);
+    });
   } catch (e) {
     console.error(e);
     emit({ status: "error", error: "Couldn't load sync. Check your internet or VPN." });
+  }
+}
+
+// A signed-in device only learns that its account was switched off or deleted when it asks the server.
+// Ask once at start (when online): then the sign-in wall (views/gate.js) closes the app at once.
+const GONE = ["auth/user-disabled", "auth/user-token-expired", "auth/user-not-found"];
+async function checkStillAllowed(user) {
+  if (EMULATOR || !navigator.onLine) return;
+  try { await user.reload(); } catch (e) {
+    if (GONE.includes(e?.code)) { try { await fb.A.signOut(fb.auth); } catch {} }
   }
 }
 
@@ -349,7 +363,6 @@ async function run(fn) {
   }
 }
 export const signIn = (email, pw) => run(({ auth, A }) => A.signInWithEmailAndPassword(auth, email.trim(), pw));
-export const signUp = (email, pw) => run(({ auth, A }) => A.createUserWithEmailAndPassword(auth, email.trim(), pw));
 export const signOut = () => run(({ auth, A }) => A.signOut(auth));
 export const resetPassword = (email) => run(({ auth, A }) => A.sendPasswordResetEmail(auth, email.trim()));
 
@@ -362,7 +375,9 @@ function friendly(e) {
     "auth/email-already-in-use": "There's already an account with this email. Use Sign in instead.",
     "auth/invalid-credential": "Wrong email or password.",
     "auth/wrong-password": "Wrong email or password.",
-    "auth/user-not-found": "No account with this email yet. Use Create account.",
+    "auth/user-not-found": "Wrong email or password.",
+    "auth/user-disabled": "This account has been switched off.",
+    "auth/admin-restricted-operation": "New accounts can't be made.",
     "auth/too-many-requests": "Too many tries. Wait a few minutes and try again.",
     "auth/network-request-failed": "No connection to the sync server. Check your internet or VPN.",
     "auth/operation-not-allowed": "Email sign-in isn't switched on in Firebase yet (see SETUP).",

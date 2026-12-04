@@ -12,7 +12,7 @@ const settingRow = (key, label, choices, note = "") => `<div class="set-row"><sp
 import * as progress from "../progress/store.js";
 import * as notebook from "../notebook/store.js";
 import * as exam from "../exam/store.js";
-import { syncAvailable, onSync, syncState, signIn, signUp, signOut, resetPassword } from "../sync/sync.js";
+import { syncAvailable, onSync, syncState, signIn, signOut, resetPassword } from "../sync/sync.js";
 
 const STATUS = {
   off: ["○", "Sync not set up yet"],
@@ -150,10 +150,8 @@ function renderSheet() {
         <label>Password<input name="password" type="password" autocomplete="current-password" minlength="6" required></label>
         <div class="controls">
           <button class="btn primary" type="submit" data-act="in" ${busy ? "disabled" : ""}>Sign in</button>
-          <button class="btn" type="submit" data-act="up" ${busy ? "disabled" : ""}>Create account</button>
           <button class="btn link" type="button" id="forgot">Forgot password?</button>
         </div>
-        <p class="note">First time? Type your email and a new password (6+ characters), then tap <b>Create account</b>. On your other devices, use <b>Sign in</b>.</p>
       </form>`;
   } else {
     top = `<div class="sync-line" data-status="${s.status}"><span class="sync-ic">${icon}</span><div><b>${text}</b>
@@ -207,10 +205,9 @@ function renderSheet() {
   if (form) {
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const act = e.submitter?.dataset.act || "in";
       const { email, password } = Object.fromEntries(new FormData(form));
       busy = true; msg = ""; renderSheet();
-      msg = (await (act === "up" ? signUp(email, password) : signIn(email, password))) || "";
+      msg = (await signIn(email, password)) || "";
       busy = false; renderSheet();
       if (!msg) setTimeout(() => $("#accountSheet").close(), 600);
     });

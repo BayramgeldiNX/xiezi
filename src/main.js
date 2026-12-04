@@ -36,6 +36,7 @@ import { bookRows, sealFor, markOf, MAX } from "./exam/rows.js";
 import { testOf } from "./exam/plan.js";
 import { hideGloss } from "./views/reading.js";
 import { initAccountChip, openAccount } from "./views/account.js";
+import { initGate } from "./views/gate.js";
 import { initSync, ownerCached, onOwner, warmBooks } from "./sync/sync.js";
 import { showLessonMeter, toggleLeft, noteHtml } from "./views/lessonmeter.js";
 import { timerBoot, timerEnter, timerLeave } from "./views/studytimer.js";
@@ -583,6 +584,7 @@ addEventListener("resize", widthChanged);
 addEventListener("orientationchange", () => setTimeout(widthChanged, 300));
 
 /* ---------- Boot: the app icon opens Home; a reload stays on the same page ---------- */
+initGate();
 initAccountChip();
 watchMotion($(".wrap"));
 wireSoftClose($("#accountSheet"));

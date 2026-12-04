@@ -226,3 +226,12 @@ dialog.sheet.closing::backdrop { animation: fade-out 150ms var(--ease) forwards;
 @keyframes rise-c { from { opacity: 0; transform: translate(-50%, 8px); } }
 
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }
+
+/* Sign-in wall (views/gate.js): the only thing on screen until an account is signed in. */
+html[data-gate] .wrap, html[data-gate] .side { visibility: hidden; }
+.gate { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom)); background: var(--paper); color: var(--ink); overflow-y: auto; }
+.gate-card { width: min(100%, 380px); display: grid; gap: 8px; }
+.gate-title { margin: 0; font-size: 2.5rem; font-weight: 400; letter-spacing: .08em; text-align: center; }
+.gate-sub { margin: 0 0 16px; text-align: center; color: var(--muted); }
+.gate .auth input { background: var(--card); }
+.gate .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
