@@ -78,6 +78,7 @@ body:has(#gloss:not([hidden])) { padding-bottom: calc(96px + var(--safe-b, 0px))
 .tile.sel { box-shadow: 0 0 0 2px var(--ink) inset; }
 .tile.bad { box-shadow: 0 0 0 2px var(--cinnabar) inset; animation: shake 200ms var(--ease); }
 .tile.done { opacity: .18; pointer-events: none; }
+.tile.hz.open { opacity: 1; cursor: default; }
 @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
 
 /* ---------- Review ---------- */

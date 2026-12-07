@@ -450,6 +450,13 @@ function matchGame(words) {
         $("#mStatus").textContent = `全部配对！All matched in ${secs} s${errors ? ` with ${errors} mistake${errors > 1 ? "s" : ""}` : ", no mistakes"}.`;
         const notFirst = set.filter((w) => !firstTry.has(w.w));
         $("#mEnd").innerHTML = `${nextHtml()}<button class="btn big" type="button" id="mAgain">${icon("replay")} New round</button>${notFirst.length >= 2 ? `<button class="btn big" type="button" id="mRetry">Retry missed</button>` : ""}${backBtn()}`;
+        // Every character on the board opens its card now.
+        $$(".tile.hz", body()).forEach((b) => {
+          const d = document.createElement("div");
+          d.className = "tile hz open";
+          d.innerHTML = charLinks(tiles[+b.dataset.i].w.w);
+          b.replaceWith(d);
+        });
         wireBack(body());
         wireNext(body());
         $("#mAgain").addEventListener("click", () => matchGame(words));
