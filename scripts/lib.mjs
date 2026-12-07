@@ -37,10 +37,19 @@ export function lessonChars(lessons) {
   return [...set];
 }
 
+// Characters whose stroke order in hanzi-writer-data differs from the standard order: src/data/stroke-order-fix.json.
+const ORDER_FIX = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "stroke-order-fix.json"), "utf8"));
+export function strokeOrderFix(c, d) {
+  const perm = ORDER_FIX[c];
+  if (!perm || c.startsWith("_")) return d;
+  const pick = (a) => perm.map((i) => a[i]);
+  return { strokes: pick(d.strokes), medians: pick(d.medians), radStrokes: d.radStrokes ? d.radStrokes.map((i) => perm.indexOf(i)).sort((a, b) => a - b) : null };
+}
+
 export function strokeData(c) {
   try {
     const d = require(`hanzi-writer-data/${c}.json`);
-    return { strokes: d.strokes, medians: d.medians, radStrokes: d.radStrokes ?? null };
+    return strokeOrderFix(c, { strokes: d.strokes, medians: d.medians, radStrokes: d.radStrokes ?? null });
   } catch {
     return null;
   }
