@@ -481,14 +481,15 @@ progress.onProgress(() => {
 });
 
 /* ---------- Keyboard (Windows) ---------- */
-// Any question with choices, on any page: 1-9 picks a choice, arrows move between them,
-// Enter picks the one in focus (the browser clicks a focused button) and then is Next.
+// Any question with choices, on any page: 1-9 picks a choice, arrows move between them (and between the words
+// of Build the sentence), Enter picks the one in focus (the browser clicks a focused button) and then is Next.
 const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 function arrowChoice(page, [dx, dy]) {
-  const opts = $$(".choices .choice, .tone-opt", page).filter((b) => !b.disabled && b.offsetParent);
+  // Choices, tone buttons, and Build the sentence's words (its answer row and the words left to place).
+  const opts = $$(".choices .choice, .tone-opt, .build .chip", page).filter((b) => !b.disabled && b.offsetParent);
   if (!opts.length) return false;
   const from = opts.find((b) => b === document.activeElement);
-  if (!from) { opts[0].focus(); return true; }
+  if (!from) { (opts.find((b) => b.closest(".pool")) || opts[0]).focus(); return true; }
   const mid = (b) => { const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
   const [fx, fy] = mid(from);
   let best = null, bestD = Infinity;

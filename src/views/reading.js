@@ -171,8 +171,10 @@ export function textQuiz(ui, readings, { back, single, items } = {}) {
 // (a lesson's, from lesson-exercises.js); otherwise a round of 8 of the ones not built yet.
 // opts.then: continue a review chain. The loop itself is the shared quiz round (quiz-round.js).
 export function orderGame(ui, sentences, opts = {}) {
+  let keys = null; // the question on screen's own keys
   return runRound({
     kind: "order", title: "Build the sentence", head: "组句 · Build the sentence", scoreNote: "first try",
+    key: (e) => keys?.(e) || false,
     items: opts.all ? buildable(sentences) : opts.round || (() => pickRound(buildable(sentences), (s) => "o:" + s.hz, progress.get, 8)),
     label: (s) => s.hz, then: opts.then, host: ui.body, back: ui.goBack, lesson: ui.lesson(), pinyin: { annotateText: false },
     skip: "不知道 · Don't know",
@@ -189,15 +191,36 @@ export function orderGame(ui, sentences, opts = {}) {
         <div class="status" id="oStatus" aria-live="polite"></div>
         <div class="answer" id="oReveal" hidden></div>`);
       const el = q.el, ans = $("#oAnswer", el), poolEl = $("#oPool", el), st = $("#oStatus", el), reveal = $("#oReveal", el);
+      // Keyboard (PC): the arrows move between the words (main.js), Enter moves the word in focus, Backspace takes
+      // the last word back. Every move redraws the chips, so focus goes to the word now in the same place.
+      const refocus = (row, k) => {
+        const all = $$(".chip:not(:disabled)", row);
+        (all[Math.min(k, all.length - 1)] || $(".chip:not(:disabled)", poolEl) || $(".chip:not(:disabled)", ans))?.focus();
+      };
       const draw = () => {
         ans.innerHTML = picked.map((p, k) => `<button type="button" class="chip on" data-k="${k}">${p.t}<span class="c-py">${pyOf(p.t)}</span></button>`).join("") || `<span class="muted">Tap the words below in the right order</span>`;
         poolEl.innerHTML = pool.map((p, k) => `<button type="button" class="chip" data-p="${k}">${p.t}<span class="c-py">${pyOf(p.t)}</span></button>`).join("");
-        $$("[data-k]", ans).forEach((b) => b.addEventListener("click", () => { pool.push(picked.splice(+b.dataset.k, 1)[0]); draw(); }));
-        $$("[data-p]", poolEl).forEach((b) => b.addEventListener("click", () => {
-          picked.push(pool.splice(+b.dataset.p, 1)[0]);
+        // e.detail is 0 for a click made with Enter or space, so a tap never leaves a focus ring behind.
+        $$("[data-k]", ans).forEach((b) => b.addEventListener("click", (e) => {
+          const k = +b.dataset.k;
+          pool.push(picked.splice(k, 1)[0]);
           draw();
+          if (!e.detail) refocus(picked.length ? ans : poolEl, k);
+        }));
+        $$("[data-p]", poolEl).forEach((b) => b.addEventListener("click", (e) => {
+          const k = +b.dataset.p;
+          picked.push(pool.splice(k, 1)[0]);
+          draw();
+          if (!e.detail && pool.length) refocus(poolEl, k);
           if (!pool.length) check();
         }));
+      };
+      keys = (e) => {
+        if (answered || e.key !== "Backspace" || !picked.length) return false;
+        pool.push(picked.pop());
+        draw();
+        refocus(poolEl, pool.length - 1);
+        return true;
       };
       // Tries until it is right: right the first time counts, put right later is done for the lesson.
       const check = () => {
