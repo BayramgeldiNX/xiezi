@@ -840,14 +840,14 @@
     }
   },
   {
-    "key": "g4r8rr3",
+    "key": "g1rv0gd",
     "type": "grammar",
     "lesson": 8,
     "q": "让我想想___告诉你。",
     "options": [
       "再",
       "还",
-      "就",
+      "也",
       "又"
     ],
     "answer": "再",
@@ -856,11 +856,11 @@
       "rule": "再: again / then later",
       "en": "Let me think, then I'll tell you."
     },
-    "why": "再 + verb means 'then, later': first think, then tell you.",
+    "why": "再 means then, later: first think, then tell you. It is for an action still to come.",
     "not": {
-      "还": "还 means 'still'.",
-      "就": "就 means 'right away'; for 'first think, then tell', use 再.",
-      "又": "又 means 'again' for past events."
+      "还": "还 means still or also; it does not mean then later.",
+      "也": "也 means also; there is nothing here to add 'also' to.",
+      "又": "又 is for something that already happened again, not a future step."
     }
   },
   {

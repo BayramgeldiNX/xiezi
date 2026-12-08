@@ -504,10 +504,10 @@
     "not": {}
   },
   {
-    "key": "j1df7vql",
+    "key": "jeyk1y3",
     "type": "judge",
     "lesson": 2,
-    "q": "他最近很累。",
+    "q": "他最近很忙。",
     "options": [
       "对",
       "错"
@@ -516,7 +516,7 @@
     "context": {
       "text": "他这几天很忙，没有时间休息。"
     },
-    "why": "他这几天很忙，没有时间休息, so he is tired. The claim is true.",
+    "why": "The text says 他这几天很忙, so he is busy these days. The claim is true.",
     "not": {}
   },
   {

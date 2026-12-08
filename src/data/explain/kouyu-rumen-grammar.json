@@ -624,14 +624,14 @@
     }
   },
   {
-    "key": "gfcjawy",
+    "key": "g1bk4e6t",
     "type": "grammar",
     "lesson": 8,
     "q": "你是___国人？",
     "options": [
       "哪",
       "谁",
-      "什么",
+      "吗",
       "几"
     ],
     "answer": "哪",
@@ -640,11 +640,11 @@
       "rule": "谁 / 哪 / 几 / 多少 take the place of the answer",
       "en": "Which country are you from?"
     },
-    "why": "哪 + noun asks which: 哪国人 means which country's person.",
+    "why": "哪国人 asks which country someone is from. 哪 means which.",
     "not": {
-      "谁": "谁 means who and is not put before 国人.",
-      "什么": "什么国人 is not said; use 哪国人.",
-      "几": "几 asks about small numbers."
+      "谁": "谁 means who; it cannot go before 国.",
+      "吗": "吗 goes at the end of a question, not before 国人.",
+      "几": "几 asks how many; you don't count countries here."
     }
   },
   {

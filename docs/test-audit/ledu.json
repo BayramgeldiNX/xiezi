@@ -201,5 +201,7 @@
   { "id": "ledu/10:作业", "kind": "example", "verdict": "exclude", "reason": "Exclude from fill-in (时间, 考试 fit) and build-the-sentence (今天我没有作业 is also correct)." },
   { "id": "ledu/10:昨天", "kind": "example", "verdict": "exclude", "reason": "Exclude from fill-in (other time words fit) and build-the-sentence (我昨天… is also correct)." },
   { "id": "ledu/10:比赛", "kind": "example", "verdict": "exclude", "reason": "Exclude from fill-in (考试 fits) and build-the-sentence (明天我们有比赛 is also correct)." },
-  { "id": "ledu/10:便宜", "kind": "example", "verdict": "exclude", "reason": "Exclude from fill-in only: almost any adjective fits '这个很___'." }
+  { "id": "ledu/10:便宜", "kind": "example", "verdict": "exclude", "reason": "Exclude from fill-in only: almost any adjective fits '这个很___'." },
+  {"id":"ledu/2/2.5","kind":"grammar","verdict":"fix","reason":"Standard stroke order lists the second stroke of 子 as 竖钩, so having both 弯钩 and 竖钩 as options makes the question disputable; drop 竖钩. (round 4, 2026-12-08)","fix":{"options":["弯钩","竖提","横折钩","卧钩"],"answer":0}},
+  {"id":"ledu/7/3.3","kind":"grammar","verdict":"fix","reason":"非常 also fits ('not necessarily very much the same'), so it is a weak distractor next to 完全. (round 4, 2026-12-08)","fix":{"options":["完全","已经","刚刚","以前"],"answer":0}}
 ]

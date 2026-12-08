@@ -1,0 +1,5 @@
+[
+  {"id":"hsk3/9/d2","kind":"dialog","verdict":"fix","reason":"She is still eating and says this is the last one, so 不吃了 (nothing more after it) is also defensible next to 一个. (round 4, 2026-12-08)","fix":{"options":["一个","三个","两个"],"answer":0}},
+  {"id":"hsk3/17/j1","kind":"judge","verdict":"fix","reason":"The text only says he decided to run every morning, so claiming he does run every morning is not clearly true. (round 4, 2026-12-08)","fix":{"claim":"他跑步是为了身体健康。","ok":true}},
+  {"id":"hsk3/5/r4","kind":"reply","verdict":"fix","reason":"'你最近怎么样？' is also answered well by r1's '我感冒了，有点儿发烧'. (round 4, 2026-12-08)","fix":{"q":"你最近工作忙吗？"}}
+]

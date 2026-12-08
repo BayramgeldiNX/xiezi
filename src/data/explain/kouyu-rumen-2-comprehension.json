@@ -733,10 +733,10 @@
     }
   },
   {
-    "key": "dulk55h",
+    "key": "d1b46jqf",
     "type": "dialog",
     "lesson": 18,
-    "q": "这儿可以做什么？",
+    "q": "女的是什么意思？",
     "options": [
       "不能拍照",
       "可以拍照",
@@ -749,10 +749,10 @@
         "女：对不起，这儿不能拍照。"
       ]
     },
-    "why": "The woman says 这儿不能拍照: photos are not allowed here.",
+    "why": "女 says 这儿不能拍照: you can't take photos here.",
     "not": {
-      "可以拍照": "She says 不能, which means not allowed.",
-      "可以吃饭": "Eating is not mentioned."
+      "可以拍照": "She says 不能, the opposite of 可以.",
+      "可以吃饭": "Nobody talks about eating here."
     }
   },
   {
@@ -3493,10 +3493,10 @@
     }
   },
   {
-    "key": "jp79hxf",
+    "key": "j1b7sde7",
     "type": "judge",
     "lesson": 28,
-    "q": "我感冒了。",
+    "q": "我可能感冒了。",
     "options": [
       "对",
       "错"
@@ -3505,7 +3505,7 @@
     "context": {
       "text": "我嗓子疼，还咳嗽，可能感冒了。"
     },
-    "why": "嗓子疼，还咳嗽，可能感冒了: probably a cold, so the claim is true.",
+    "why": "The text says 可能感冒了, maybe I have a cold. The claim says the same, so it is true.",
     "not": {}
   },
   {

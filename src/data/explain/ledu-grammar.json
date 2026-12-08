@@ -552,13 +552,13 @@
     }
   },
   {
-    "key": "gozqfpc",
+    "key": "gqs8udx",
     "type": "grammar",
     "lesson": 2,
     "q": "“子”的第二笔是___。",
     "options": [
       "弯钩",
-      "竖钩",
+      "竖提",
       "横折钩",
       "卧钩"
     ],
@@ -568,11 +568,11 @@
       "rule": "Derivative strokes are named by the basic strokes they pass through, in writing order",
       "en": "The second stroke of 子 is the curved hook."
     },
-    "why": "子 is written 横撇, then 弯钩, then 横. The middle stroke curves a little as it goes down, then hooks: 弯钩.",
+    "why": "The second stroke of 子 curves down and ends in a hook: 弯钩.",
     "not": {
-      "竖钩": "竖钩 is straight, as in 小; the stroke in 子 curves.",
-      "横折钩": "横折钩 turns at a corner; 子 has no such stroke.",
-      "卧钩": "卧钩 is the lying hook in 心."
+      "竖提": "竖提 goes down and flicks up to the right, like in 以; 子 ends with a hook to the left.",
+      "横折钩": "横折钩 starts with a horizontal line, as in 月; this stroke starts going down.",
+      "卧钩": "卧钩 lies flat, as in 心; this stroke stands upright."
     }
   },
   {
@@ -2232,14 +2232,14 @@
     }
   },
   {
-    "key": "gantv4d",
+    "key": "gzv4xfn",
     "type": "grammar",
     "lesson": 7,
     "q": "形声字的声符不一定和整个字读音___一样。",
     "options": [
       "完全",
       "已经",
-      "非常",
+      "刚刚",
       "以前"
     ],
     "answer": "完全",
@@ -2248,11 +2248,11 @@
       "rule": "Sometimes the sound part also gives the meaning",
       "en": "The sound part of a pictophonetic character is not always exactly the same in reading as the whole character."
     },
-    "why": "完全一样 means exactly the same. The sound part often sounds only close to the whole character.",
+    "why": "不一定完全一样: not always exactly the same. 完全 means completely.",
     "not": {
-      "已经": "已经 means already; it does not describe how alike two sounds are.",
-      "非常": "非常 means very; 非常一样 is not the usual way to say exactly the same.",
-      "以前": "以前 means before; it is about time, not about how alike things are."
+      "已经": "已经 means already; it doesn't fit before 一样.",
+      "刚刚": "刚刚 means just now; it doesn't fit before 一样.",
+      "以前": "以前 means before; it doesn't fit before 一样."
     }
   },
   {

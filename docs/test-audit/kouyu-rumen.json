@@ -374,5 +374,7 @@
   {"id": "kouyu-rumen/5:在", "kind": "word", "verdict": "near", "reason": "Same sound zài; cannot be told apart in listening.", "with": ["kouyu-rumen/12:再"]},
   {"id": "kouyu-rumen/4:要", "kind": "word", "verdict": "near", "reason": "Same sound yào; cannot be told apart in listening.", "with": ["kouyu-rumen/11:药"]},
   {"id": "kouyu-rumen/7:长", "kind": "word", "verdict": "near", "reason": "Same sound cháng; cannot be told apart in listening.", "with": ["kouyu-rumen/12:尝"]},
-  {"id": "kouyu-rumen/15:快", "kind": "word", "verdict": "near", "reason": "Same sound kuài; cannot be told apart in listening.", "with": ["kouyu-rumen/4:块", "kouyu-rumen/11:块"]}
+  {"id": "kouyu-rumen/15:快", "kind": "word", "verdict": "near", "reason": "Same sound kuài; cannot be told apart in listening.", "with": ["kouyu-rumen/4:块", "kouyu-rumen/11:块"]},
+  {"id":"kouyu-rumen/8/1.1","kind":"grammar","verdict":"fix","reason":"什么 also works colloquially (你是什么国人?), so it is a second acceptable answer. (round 4, 2026-12-08)","fix":{"options":["哪","谁","吗","几"],"answer":0}},
+  {"id":"kouyu-rumen/15/r2","kind":"reply","verdict":"fix","reason":"'Which road should I take?' is also answered well by the route reply '先坐公共汽车，然后换地铁'. (round 4, 2026-12-08)","fix":{"q":"去博物馆，走二环还是三环？"}}
 ]

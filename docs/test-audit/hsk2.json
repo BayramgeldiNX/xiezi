@@ -106,5 +106,9 @@
   { "id": "hsk2/5:对", "kind": "word", "verdict": "near", "reason": "'to; for (towards)' overlaps 'to; for' and 'towards'.", "with": ["hsk2/4:给", "hsk2/13:往"] },
   { "id": "hsk2/2:时间", "kind": "word", "verdict": "near", "reason": "'time' and 'time (occurrence)' look the same to a learner.", "with": ["hsk2/14:次"] },
   { "id": "hsk2/10:课", "kind": "word", "verdict": "near", "reason": "Both are glossed 'class'.", "with": ["hsk2/13:班"] },
-  { "id": "hsk2/4:非常", "kind": "word", "verdict": "near", "reason": "'very; extremely' and 'really' are interchangeable in English.", "with": ["hsk2/3:真"] }
+  { "id": "hsk2/4:非常", "kind": "word", "verdict": "near", "reason": "'very; extremely' and 'really' are interchangeable in English.", "with": ["hsk2/3:真"] },
+  {"id":"hsk2/5/r5","kind":"reply","verdict":"fix","reason":"The answer 我也不知道 also fits other questions in the lesson (今天去不去打球？, 你准备做什么菜？), so it is not unique to the character question. (round 4, 2026-12-08)","fix":{"a":"是“高兴”的意思。"}},
+  {"id":"hsk2/6/r4","kind":"reply","verdict":"fix","reason":"Reply 因为我生病了 is also a natural answer to r1 你怎么不吃了？ (not eating because sick); change it so it only fits the missed-basketball question. (round 4, 2026-12-08)","fix":{"a":"因为我姐姐来了。"}},
+  {"id":"hsk2/2/j3","kind":"judge","verdict":"fix","reason":"Being busy with no time to rest does not clearly make him tired, so the claim 很累 is not clearly true. (round 4, 2026-12-08)","fix":{"claim":"他最近很忙。","ok":true}},
+  {"id":"hsk2/8/2.1","kind":"grammar","verdict":"fix","reason":"让我想想就告诉你 is also acceptable Chinese (就 = right after), so 就 is a second correct option. (round 4, 2026-12-08)","fix":{"options":["再","还","也","又"],"answer":0}}
 ]

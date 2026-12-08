@@ -1,0 +1,7 @@
+[
+  {"id":"kouyu-rumen-2/18/d4","kind":"dialog","verdict":"fix","reason":"Question asks what one CAN do here but marked answer is 'cannot take photos'; 'can eat' is also not supported, wording is contradictory. (round 4, 2026-12-08)","fix":{"q":"女的是什么意思？"}},
+  {"id":"kouyu-rumen-2/16/r4","kind":"reply","verdict":"fix","reason":"'我在快递站取东西' also answers '你在做什么呢？' (what are you doing), competing with r1. (round 4, 2026-12-08)","fix":{"a":"刚才我在快递站。"}},
+  {"id":"kouyu-rumen-2/17/r2","kind":"reply","verdict":"fix","reason":"'还没呢，你呢？' is also a fine answer to 你买东西了吗 and 你去看他了吗 (not yet). (round 4, 2026-12-08)","fix":{"a":"还没吃呢，你呢？"}},
+  {"id":"kouyu-rumen-2/19/r1","kind":"reply","verdict":"fix","reason":"'会一点儿' also answers '你汉语说得怎么样？' (a little / so-so). (round 4, 2026-12-08)","fix":{"a":"会，我学了两年了。"}},
+  {"id":"kouyu-rumen-2/28/j1","kind":"judge","verdict":"fix","reason":"The text only says 可能感冒了 (maybe a cold), so the claim '我感冒了' is not clearly true. (round 4, 2026-12-08)","fix":{"claim":"我可能感冒了。","ok":true}}
+]

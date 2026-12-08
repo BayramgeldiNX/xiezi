@@ -30,7 +30,7 @@ function target(L, kind, rest) {
 }
 
 let changed = 0, bad = 0;
-for (const file of fs.readdirSync(AUDIT).filter((f) => f.endsWith(".json") && f !== "decisions.json")) {
+for (const file of fs.readdirSync(AUDIT).filter((f) => f.endsWith(".json") && fs.existsSync(path.join(BOOKS_DIR, f.replace(".json", ""))))) {
   const book = file.replace(".json", "");
   const lessons = {};
   const lesson = (n) => (lessons[n] ||= { file: path.join(BOOKS_DIR, book, `lesson${String(n).padStart(2, "0")}.json`), dirty: false });

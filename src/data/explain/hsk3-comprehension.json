@@ -2283,14 +2283,14 @@
     }
   },
   {
-    "key": "djd58ax",
+    "key": "d1y680tb",
     "type": "dialog",
     "lesson": 9,
     "q": "女的还要吃几个？",
     "options": [
       "一个",
       "三个",
-      "不吃了"
+      "两个"
     ],
     "answer": "一个",
     "context": {
@@ -2299,10 +2299,10 @@
         "女：没关系，这是最后一个。"
       ]
     },
-    "why": "女 says 这是最后一个, so one more.",
+    "why": "女 says 这是最后一个, so she eats just one more.",
     "not": {
-      "三个": "三个 are the apples already eaten.",
-      "不吃了": "She says 这是最后一个, so she still eats one."
+      "三个": "三个 are the apples she has already eaten.",
+      "两个": "This one is the last one, so not two."
     }
   },
   {
@@ -4496,10 +4496,10 @@
     }
   },
   {
-    "key": "j1dadmok",
+    "key": "j10x96qp",
     "type": "judge",
     "lesson": 17,
-    "q": "他每天早上去跑步。",
+    "q": "他跑步是为了身体健康。",
     "options": [
       "对",
       "错"
@@ -4508,7 +4508,7 @@
     "context": {
       "text": "为了身体健康，他决定每天早上跑步。"
     },
-    "why": "The text says 决定每天早上跑步, so the claim is true.",
+    "why": "The text says 为了身体健康, he decided to run, so health is the reason. The claim is true.",
     "not": {}
   },
   {
