@@ -4,11 +4,16 @@ import { VitePWA } from "vite-plugin-pwa";
 // Served from https://bayramgeldinx.github.io/xiezi/ — BASE can override for other hosts.
 const base = process.env.BASE || "/xiezi/";
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   base,
-  // Shown in Settings so you can see which version a device runs.
-  define: { __BUILD__: JSON.stringify(new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC") },
+  // Shown in Settings so you can see which version a device runs. Dev keeps a fixed value: Vite hashes `define`,
+  // and a value that changes every minute throws the dependency cache away on each start.
+  define: { __BUILD__: JSON.stringify(command === "build" ? new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC" : "dev") },
   build: { target: "es2020", chunkSizeWarningLimit: 900 },
+  // The dev server pre-bundles only these; without a list it globs the whole tree (public/ holds ~17,000 files) first.
+  optimizeDeps: { entries: ["index.html"], include: ["firebase/app", "firebase/auth", "firebase/firestore", "hanzi-writer"] },
+  // Generated or private folders: nothing in them is imported, so the dev server need not watch them.
+  server: { watch: { ignored: ["**/public/strokes/**", "**/public/audio/**", "**/public/dict/**", "**/data-src/**", "**/dist/**", "**/.cache/**"] } },
   plugins: [
     VitePWA({
       registerType: "prompt",
@@ -65,4 +70,4 @@ export default defineConfig({
   ],
   // The paper-builder tests are heavy and run beside the others, so a slow machine (the deploy runner) gets time.
   test: { environment: "node", include: ["tests/**/*.test.js"], testTimeout: 60000, hookTimeout: 60000 },
-});
+}));
