@@ -81,6 +81,14 @@
 .nb-parts .hz { font-weight: 400; color: var(--ink); }
 .nb-stroke { grid-column: 1 / -1; display: grid; justify-items: center; gap: 8px; }
 .nb-stroke .box { width: min(220px, 70vw); }
+.dw-boxes { justify-content: center; margin: 8px 0; }
+.dw-char { display: grid; justify-items: center; gap: 4px; flex: 1 1 0; min-width: 0; max-width: 220px; }
+.dw-boxes .dw-char .box { width: 100%; max-width: 220px; flex: none; }
+.dw-font { position: absolute; inset: 0; display: grid; place-items: center; font-size: 4rem; font-family: var(--display); }
+.dw-nav { justify-content: space-between; }
+.dw-levels { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+a.dw-link { color: inherit; text-decoration: none; }
+@media (max-width: 600px) { .dw-boxes .dw-char { flex: 1 1 72px; min-width: 72px; max-width: 140px; } }
 .peek { color: var(--muted); font-size: .875rem; }
 .peek summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
 .peek[open] { color: var(--text, inherit); }

@@ -21,6 +21,7 @@ import { openReview, dueCount, ALL_BOOKS } from "./views/bookreview.js";
 import { openTyping, typingDue } from "./views/typing.js";
 import "./views/charsheet.js";
 import { openSearch } from "./views/search.js";
+import { openDictWord } from "./views/dictword.js";
 import { openNotebook, notebookChanged } from "./views/notebook.js";
 import * as notebook from "./notebook/store.js";
 import { openShelf } from "./views/shelf.js";
@@ -145,7 +146,13 @@ async function route() {
     showPage("printView"); document.title = `${L.title} · 字帖`; printLesson = L.id; return openPrint(L);
   }
   if (page === "review") { showPage("reviewView"); document.title = "Review · 写字本"; return openReview(ALL_BOOKS, "#allReview"); }
-  if (page === "search") { showPage("searchView"); document.title = "Search · 写字本"; return openSearch(); }
+  if (page === "search") {
+    showPage("searchView");
+    let word = null;
+    try { word = a ? decodeURIComponent(a) : null; } catch {}
+    document.title = `${word || "Search"} · 写字本`;
+    return word ? openDictWord(word) : openSearch();
+  }
   if (page === "notebook") {
     showPage("notebookView"); document.title = "Notebook · 写字本";
     let word = null;
@@ -193,7 +200,7 @@ function back(to) {
 }
 let pdfFrom = "#/shelf";
 const upFrom = () => ({
-  booksView: "#/", reviewView: "#/", typingView: "#/", searchView: "#/", notebookView: location.hash.startsWith("#/notebook/") ? "#/notebook" : "#/", radicalsView: radicalsUp(location.hash), shelfView: "#/", pdfView: pdfFrom, bookView: "#/books", printView: `#/lesson/${printLesson}/write`, testView: `#/book/${location.hash.split("/")[2]}`,
+  booksView: "#/", reviewView: "#/", typingView: "#/", searchView: location.hash.startsWith("#/search/") ? "#/search" : "#/", notebookView: location.hash.startsWith("#/notebook/") ? "#/notebook" : "#/", radicalsView: radicalsUp(location.hash), shelfView: "#/", pdfView: pdfFrom, bookView: "#/books", printView: `#/lesson/${printLesson}/write`, testView: `#/book/${location.hash.split("/")[2]}`,
   lessonView: `#/book/${app.L()?.book}`,
 })[current];
 
@@ -533,7 +540,7 @@ addEventListener("keydown", (e) => {
   if (e.key === "/") {
     e.preventDefault();
     // The search page is drawn by the route, so the box is focused after it.
-    if (current === "searchView") $("#searchInput")?.focus();
+    if (current === "searchView" && $("#searchInput")) $("#searchInput").focus();
     else { addEventListener("hashchange", () => $("#searchInput")?.focus(), { once: true }); go("#/search"); }
     return;
   }

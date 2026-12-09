@@ -33,7 +33,7 @@ The owner uses it on iPhone 16 (home-screen PWA), Mi Pad 7 Pro and Windows. Prog
   - `cards.js`, `typing.js`, `dictation.js`, `tones.js`, `reading.js`.
   - `bookreview.js`: review and the HSK-style practice test.
   - `workbook.js`: workbook quizzes. `hanzi.js`: character lessons and pronunciation tips.
-  - `search.js`: search all words (matcher in `lib/search.js`).
+  - `search.js`: search all words (matcher in `lib/search.js`). With an empty box it lists 1000 common words that are not in the books (`data/common-words.json`: `[w, py, en, level]`, HSK 3–4 then HSK 5, pinyin and meanings from CC-CEDICT). `dictword.js`: any word's page at `#/search/<word>`: stroke order played character by character, Write it, Save to Notebook, ‹ › through the common list.
   - `notebook.js`, `notebook-review.js`: Notebook (生词本) at `#/notebook[/<word>]`: words saved from daily life, with a word page and four review types (flashcards, listening, writing, sentence gap). Practice has its own address, `#/notebook/-/<review|flash|listen|write|gap>`, so Back returns to the list.
   - `radicals.js`, `radicals-practice.js`: Radicals (部首) at `#/radicals` and `#/radical/<r>`: 81 core radicals in 6 stages (the first, Basic shapes, holds 一 十 八 儿 大 小), with cards, find-the-radical and guess-the-meaning practice (progress key `bs:<r>`; helpers in `lib/radical-quiz.js`).
     Data: hand-written `data/radicals-core.json` (`kind` meaning/shape, `guess`, `lesson`), and `radical-families.gen.json` from `scripts/gen-radicals.mjs` (run by `gen:data`).
