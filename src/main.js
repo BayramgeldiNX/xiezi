@@ -25,6 +25,7 @@ import { openDictWord } from "./views/dictword.js";
 import { openNotebook, notebookChanged } from "./views/notebook.js";
 import * as notebook from "./notebook/store.js";
 import { openShelf } from "./views/shelf.js";
+import { openHsk } from "./views/hsk.js";
 import { bookLinksFor, shelfVisible } from "./pdf/pages.js";
 import { dropOldPdfs } from "./pdf/store.js";
 import { openPdfView, pdfGoto, pdfOpenId } from "./views/pdfview.js";
@@ -61,8 +62,9 @@ const OLD_TABS = { dict: "write", review: "write", cards: "words", tones: "liste
    #/lesson/<book>/<n>/<tab>    a lesson (tabs: write, listen, speak, read, words, exercises)
    #/print/<book>/<n>           printable practice sheet for a lesson
    #/test/<book>/<id>           a timed test (s1…, mid1, mid2, final)
+   #/hsk[/…]                    HSK: mock exams on real papers, practice by part, mistakes (views/hsk.js)
    Each page has its own address, so the Android / browser back gesture steps back one page. */
-const PAGES = ["home", "reviewView", "typingView", "searchView", "notebookView", "radicalsView", "shelfView", "pdfView", "booksView", "bookView", "lessonView", "printView", "testView"];
+const PAGES = ["home", "reviewView", "typingView", "searchView", "notebookView", "radicalsView", "shelfView", "pdfView", "booksView", "bookView", "lessonView", "printView", "testView", "hskView"];
 let current = "home";
 let printLesson = null;
 let lastHash = null;       // the page hash of the last slide, null before the first page
@@ -78,7 +80,7 @@ function hideLoading() {
 // Exercises find their buttons by id (#qNext, #qStatus…), and document.querySelector returns the first match.
 // An old exercise left in a hidden tab or page would catch those lookups, so the visible one never showed
 // its answer or Next. Empty every exercise host that is not on screen; it is drawn again when shown.
-const EXERCISE_HOSTS = ["tab-listen", "tab-speak", "tab-read", "tab-words", "tab-exercises", "writePractice", "bookReview", "allReview", "typingBody", "notebookBody", "radicalsBody", "testBody"];
+const EXERCISE_HOSTS = ["tab-listen", "tab-speak", "tab-read", "tab-words", "tab-exercises", "writePractice", "bookReview", "allReview", "typingBody", "notebookBody", "radicalsBody", "testBody", "hskBody"];
 function clearHiddenHosts() {
   for (const id of EXERCISE_HOSTS) {
     const el = $("#" + id);
@@ -86,7 +88,7 @@ function clearHiddenHosts() {
   }
 }
 // PC sidebar: the section the page belongs to is the chosen one (a lesson belongs to Books).
-const SIDE = { home: "home", booksView: "books", bookView: "books", lessonView: "books", printView: "books", testView: "books", reviewView: "review", typingView: "typing", searchView: "search", notebookView: "notebook", radicalsView: "radicals", shelfView: "shelf", pdfView: "shelf" };
+const SIDE = { home: "home", booksView: "books", bookView: "books", lessonView: "books", printView: "books", testView: "books", reviewView: "review", typingView: "typing", searchView: "search", notebookView: "notebook", radicalsView: "radicals", shelfView: "shelf", pdfView: "shelf", hskView: "hsk" };
 function markSide(id) {
   for (const a of $$("[data-side]")) {
     if (a.dataset.side === SIDE[id]) a.setAttribute("aria-current", "page");
@@ -165,6 +167,11 @@ async function route() {
     try { r = page === "radical" && a ? decodeURIComponent(a) : null; } catch {}
     return openRadicals(r, page === "radical" ? b : a, c);
   }
+  if (page === "hsk") {
+    showPage("hskView"); document.title = "HSK · 写字本";
+    $("#hskTitle").textContent = a === "mistakes" ? "错题本 Mistakes" : a === "result" ? "成绩 Result" : "HSK 考试";
+    return openHsk($("#hskBody"), a, b, c);
+  }
   if (page === "shelf") { showPage("shelfView"); document.title = "Shelf · 写字本"; return openShelf(); }
   if (page === "pdf" && a) {
     let id = a; try { id = decodeURIComponent(a); } catch {}
@@ -200,7 +207,7 @@ function back(to) {
 }
 let pdfFrom = "#/shelf";
 const upFrom = () => ({
-  booksView: "#/", reviewView: "#/", typingView: "#/", searchView: location.hash.startsWith("#/search/") ? "#/search" : "#/", notebookView: location.hash.startsWith("#/notebook/") ? "#/notebook" : "#/", radicalsView: radicalsUp(location.hash), shelfView: "#/", pdfView: pdfFrom, bookView: "#/books", printView: `#/lesson/${printLesson}/write`, testView: `#/book/${location.hash.split("/")[2]}`,
+  booksView: "#/", reviewView: "#/", typingView: "#/", searchView: location.hash.startsWith("#/search/") ? "#/search" : "#/", notebookView: location.hash.startsWith("#/notebook/") ? "#/notebook" : "#/", radicalsView: radicalsUp(location.hash), shelfView: "#/", pdfView: pdfFrom, hskView: location.hash.startsWith("#/hsk/") ? "#/hsk" : "#/", bookView: "#/books", printView: `#/lesson/${printLesson}/write`, testView: `#/book/${location.hash.split("/")[2]}`,
   lessonView: `#/book/${app.L()?.book}`,
 })[current];
 
@@ -451,6 +458,8 @@ $("#openSearch").addEventListener("click", () => go("#/search"));
 $("#openNotebook").addEventListener("click", () => go("#/notebook"));
 $("#openRadicals").addEventListener("click", () => go("#/radicals"));
 $("#openShelf").addEventListener("click", () => go("#/shelf"));
+$("#openHsk").addEventListener("click", () => go("#/hsk"));
+$("#hskBack").addEventListener("click", () => back(upFrom()));
 $("#radicalsBack").addEventListener("click", () => back(upFrom()));
 $("#notebookBack").addEventListener("click", () => back(upFrom()));
 $("#printBack").addEventListener("click", () => back(upFrom()));

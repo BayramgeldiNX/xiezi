@@ -351,6 +351,10 @@ export async function bookThumbs(book, id, k) {
   return { status: "ok", from: num(f.from) || 1, imgs, w: list(f.w).map(num), h: list(f.h).map(num), v: num(f.v) || 1 };
 }
 
+// HSK mock papers (owner only, like the books): one document of books/hsk-mock/<path>, raw REST fields.
+// -> { status: "ok", fields } or the same failures as bookDoc. Used by src/hsk/papers.js.
+export const hskDoc = (path) => bookDoc("hsk-mock", path);
+
 /* ---------- account actions (return an error message or null) ---------- */
 async function run(fn) {
   try {

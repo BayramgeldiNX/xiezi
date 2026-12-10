@@ -31,6 +31,7 @@ export const KINDS = {
   bs: { what: "a radical in Radicals practice (bs:<radical>)" },
   bsl: { what: "a radical's lesson finished (bsl:<radical>)" },
   bsw: { what: "a word met in a radical lesson (bsw:<char>)" },
+  hk: { what: "a question of a real HSK paper or drill, kept while it is a mistake (hk:<paper>#<n>, src/hsk/store.js)" },
 };
 
 export const kindOf = (key) => key.slice(0, key.indexOf(":"));
