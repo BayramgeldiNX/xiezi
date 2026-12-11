@@ -54,11 +54,24 @@ for (const p of papers) {
 }
 
 const token = DRY ? null : await accessToken();
+// A dropped connection (common over the VPN) is tried again; what was sent is saved after every document,
+// so a run that still fails picks up where it stopped.
 async function put(doc, fields) {
   if (DRY) return;
-  const r = await fetch(`${API}/${doc}`, { method: "PATCH", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify({ fields }) });
-  if (!r.ok) throw new Error(`${doc}: ${r.status} ${(await r.text()).slice(0, 300)}`);
+  const body = JSON.stringify({ fields });
+  for (let tries = 1; ; tries++) {
+    try {
+      const r = await fetch(`${API}/${doc}`, { method: "PATCH", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body });
+      if (!r.ok) throw new Error(`${doc}: ${r.status} ${(await r.text()).slice(0, 300)}`);
+      return;
+    } catch (e) {
+      if (tries >= 5 || !/fetch failed|ECONNRESET|ETIMEDOUT|socket/i.test(`${e.message} ${e.cause?.code || ""}`)) throw e;
+      console.log(`  ${doc}: connection lost, trying again (${tries})`);
+      await new Promise((r) => setTimeout(r, 3000 * tries));
+    }
+  }
 }
+const save = () => fs.writeFileSync(SENT, JSON.stringify(sent, null, 1));
 const str = (s) => ({ stringValue: s });
 let docs = 0, kb = 0;
 for (const p of papers) {
@@ -67,10 +80,10 @@ for (const p of papers) {
     const doc = `books/hsk-mock/assets/${p.id}-${k}`, tag = sha(c.map((f) => f.name + sha(f.buf)).join());
     if (sent[doc] === tag) continue;
     await put(doc, { a: { mapValue: { fields: Object.fromEntries(c.map((f) => [f.name, { bytesValue: f.buf.toString("base64") }])) } } });
-    sent[doc] = tag; docs++; kb += c.reduce((s, f) => s + f.buf.length, 0) / 1024;
+    sent[doc] = tag; save(); docs++; kb += c.reduce((s, f) => s + f.buf.length, 0) / 1024;
   }
   const doc = `books/hsk-mock/papers/${p.id}`, json = JSON.stringify(p.paper);
-  if (sent[doc] !== sha(json)) { await put(doc, { json: str(json), v: { integerValue: String(p.v) } }); sent[doc] = sha(json); docs++; kb += json.length / 1024; }
+  if (sent[doc] !== sha(json)) { await put(doc, { json: str(json), v: { integerValue: String(p.v) } }); sent[doc] = sha(json); save(); docs++; kb += json.length / 1024; }
   console.log(`${p.id}: ${p.chunks.length} chunks, ${p.clips} recordings, v ${p.v}`);
 }
 const idx = JSON.stringify(list);
