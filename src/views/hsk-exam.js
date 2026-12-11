@@ -111,7 +111,7 @@ function cover() {
     <ul class="hk-rules note">
       <li>Listening runs by itself, like the real exam: each question plays twice, with no pause and no replay. Then you get ${CHECK_MINUTES} minutes to check your answers.</li>
       <li>Reading and writing each have their own clock. When time is up, the next section starts.</li>
-      <li>The listening is read from the official script by recorded voices.</li>
+      <li>${p.recording === "original" ? "The listening is the official recording of this exam." : "The listening is read from the official script by recorded voices."}</li>
     </ul>
     <p class="note" id="hkLoad"></p>
     <div class="controls">${saved ? `<button class="btn primary big" type="button" id="hkGo">Continue</button><button class="btn big" type="button" id="hkNew">Start again</button>` : `<button class="btn primary big" type="button" id="hkGo">开始 Start</button>`}</div>
@@ -269,8 +269,10 @@ async function listenLoop() {
     set(R.playing(me.paper, me.run, i));
     if (!follow) set(R.goto(me.paper, me.run, keep)); // looking back at an earlier question: stay there
     render();
-    for (let round = 1; round <= 2; round++) {
-      status(`第${q.n}题 · playing ${round} of 2`);
+    // An original recording's clip already holds both readings; a recorded script is played twice here.
+    const rounds = me.paper.recording === "original" && S.assets?.clip(String(q.n)) ? 1 : 2;
+    for (let round = 1; round <= rounds; round++) {
+      status(rounds === 1 ? `第${q.n}题 · playing` : `第${q.n}题 · playing ${round} of 2`);
       if ((await clip(String(q.n), spokenLines(q))) === null) return cut();
       if (!live()) return;
       await wait(round === 1 ? 1500 : 300);
