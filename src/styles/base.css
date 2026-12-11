@@ -121,6 +121,7 @@ code { font-size: .85em; }
 /* ---------- Page header (inner pages) ---------- */
 .topbar { display: flex; align-items: center; gap: 12px; min-height: 44px; }
 .has-fs .topbar, .has-fs .hub-top { padding-right: 56px; }
+@media (max-width: 699px) { .has-fs .panel.focus .q-head { padding-right: 40px; } } /* the 拼 / 英 switches clear of the fullscreen button */
 .back { width: 44px; height: 44px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; border: 0; background: var(--card); cursor: pointer; color: var(--ink); transition: background-color var(--fast) var(--ease), transform var(--fast) var(--spring); }
 .back:hover { background: var(--card2); }
 .back:active { transform: scale(.92); }
@@ -147,6 +148,8 @@ code { font-size: .85em; }
   .tabs:not(.book-tabs) .tab-pill { border-radius: 16px; }
   .tabs:not(.book-tabs) .tab { flex-direction: column; gap: 0; padding: 4px 0; line-height: 1.2; border-radius: 16px; }
 }
+/* Narrow phones: smaller English names, so "Exercises" keeps a margin inside its tab. */
+@media (max-width: 400px) { .tabs:not(.book-tabs) .tl { font-size: .6875rem; } }
 
 /* ---------- Settings ---------- */
 :root[data-size="large"] { font-size: 112.5%; }

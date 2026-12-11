@@ -75,8 +75,10 @@ function annotate(root) {
     el.insertAdjacentHTML("afterend", `<span class="q-py">${tonePy(sentencePy(t))}</span>`);
   });
   root.querySelectorAll(".choice").forEach((b) => {
-    if (b.querySelector(".py, .c-py") || !HAN.test(b.textContent)) return;
-    b.insertAdjacentHTML("beforeend", `<span class="c-py">${tonePy(sentencePy(b.textContent.replace(/[A-Za-z]+/g, "")))}</span>`);
+    if (b.querySelector(".py, .c-py, [data-no-py]") || !HAN.test(b.textContent)) return;
+    // English words go, with any brackets around them: 又 "hand (again)" must not read "yòu()".
+    const hz = b.textContent.replace(/\([^)]*[A-Za-z][^)]*\)/g, "").replace(/[A-Za-z]+/g, "");
+    b.insertAdjacentHTML("beforeend", `<span class="c-py">${tonePy(sentencePy(hz))}</span>`);
   });
 }
 

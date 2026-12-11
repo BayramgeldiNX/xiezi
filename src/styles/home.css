@@ -1,7 +1,7 @@
 /* ---------- Home ---------- */
 .home { width: 100%; max-width: 560px; margin: 0 auto; display: grid; gap: 16px; }
 .hub-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.hub-top h1 { font-family: var(--display); font-size: clamp(1.75rem, 7vw, 2.5rem); font-weight: 700; line-height: 1.1; letter-spacing: -.02em; margin: 0; }
+.hub-top h1 { font-family: var(--display); font-size: clamp(1.75rem, 7vw, 2.5rem); font-weight: 700; line-height: 1.1; letter-spacing: -.02em; margin: 0; text-wrap: balance; }
 .account-chip { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; padding: 0 16px; border-radius: var(--pill); border: 0; background: var(--card); color: var(--muted); font-size: .8125rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
 .account-chip[data-status="synced"] { color: var(--jade); background: color-mix(in srgb, var(--jade) 14%, var(--card)); }
 .account-chip[data-status="error"] { color: var(--cinnabar); background: color-mix(in srgb, var(--cinnabar) 14%, var(--card)); }
@@ -22,6 +22,7 @@
 .row-t b { font-weight: 700; }
 .row-t .cn { font-family: var(--display); color: var(--muted); font-weight: 500; margin-left: 8px; }
 .row-n { color: var(--muted); font-size: .8125rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hub .row-t .row-n { white-space: normal; } /* Home: a long line wraps instead of running under the › */
 .lp-bar { display: block; height: 4px; margin-top: 8px; border-radius: var(--pill); background: var(--line); overflow: hidden; }
 .lp-bar i { display: block; height: 100%; border-radius: var(--pill); background: var(--jade); }
 

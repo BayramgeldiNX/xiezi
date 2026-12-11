@@ -11,6 +11,8 @@ import { sayBtns } from "../lib/speech.js";
 import { CHARINFO, CHAR_INSIDE, RADICALS, LESSONS, wordsOf } from "../data/index.js";
 import { charLinks } from "./charsheet.js";
 import { keyOf } from "../lib/explain-key.js";
+import { sentencePy } from "../lib/sentence-py.js";
+import RADICAL_PY from "../data/radical-py.json";
 
 const dialogText = (d) => d.lines.map((x) => x[1]).join("");
 const hz = (t, size = 1.3) => `<span class="hz" style="font-size:${size}rem">${charLinks(t)}</span>`;
@@ -77,9 +79,12 @@ export function radicalChoice(ui, cfg) {
   return ui.choiceQuiz({ kind: cfg.kind, title: cfg.title, items: cfg.items, key: cfg.key, id: cfg.id, label: charOf, sayAfter: charOf, then: cfg.then, back: cfg.back,
     ask: (it) => ({ html: `<p class="hint">Which radical (部首) is in this character?</p><div class="big-hz" data-en-done="1">${charOf(it)}</div>` }),
     makeOptions: (it) => {
-      const r = radOf(it);
-      return [r, ...cfg.distractors(it, r)]
-        .map((x) => ({ html: `<span class="hz" style="font-size:1.6rem">${x}</span> <span class="muted">${esc(nameOf(x))}</span>`, correct: x === r,
+      const r = radOf(it), opts = [r, ...cfg.distractors(it, r)];
+      // Pinyin under every choice or under none: one lone reading would point at the answer.
+      const pys = opts.map((x) => RADICAL_PY[x] || sentencePy(x));
+      const py = (i) => (pys.every(Boolean) ? `<span class="c-py">${tonePy(pys[i])}</span>` : `<span data-no-py hidden></span>`);
+      return opts
+        .map((x, i) => ({ html: `<span class="hz" style="font-size:1.6rem">${x}</span> <span class="muted">${esc(nameOf(x))}</span>${py(i)}`, correct: x === r,
           note: `<span class="hz">${x}</span> ${esc(nameOf(x))}. It is not a part of <span class="hz">${charOf(it)}</span>.` }));
     },
     why: cfg.why,
