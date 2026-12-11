@@ -12,9 +12,10 @@ import * as screen from "../lib/screen.js";
 import { ownerCached } from "../sync/sync.js";
 import { LEVELS, PASS, SECTIONS, KIND_EN, partName, flatten, sectionOf } from "../hsk/format.js";
 import { grade, isRight, isAnswered } from "../hsk/grade.js";
-import { paperList, cachedList, getPaper, getAssets } from "../hsk/papers.js";
+import { paperList, cachedList, getPaper, getAssets, lastStatus } from "../hsk/papers.js";
+import { openAccount } from "./account.js";
 import { bestOf, lastOf, wrongOf, isMistake, mistakeKey, recordOne } from "../hsk/store.js";
-import { drawQuestion, player, wait, qLabel, spokenLines } from "./hsk-q.js";
+import { drawQuestion, player, wait, qLabel, spokenLines, whyNoPapers } from "./hsk-q.js";
 import { openMock, savedMock } from "./hsk-exam.js";
 
 const DRILL_FILES = import.meta.glob("../data/hsk-drills/*.json");
@@ -45,6 +46,7 @@ export function openHsk(host, a, b, c) {
 
 /* ---------- Home ---------- */
 async function home(host) {
+  let status = "loading";
   const draw = (list) => {
     const saved = savedMock(), owner = ownerCached();
     host.innerHTML = `<div class="hk-home">
@@ -58,7 +60,7 @@ async function home(host) {
           const best = bestOf(p.id)?.best, going = saved?.paper === p.id;
           return `<div class="hk-paper"><a href="#/hsk/mock/${esc(p.id)}"><b>${esc(p.id)}</b><span class="muted">${going ? "In progress · continue" : best ? `Best ${best.total} / 300 · ${best.total >= PASS ? "合格 pass" : "not yet"}` : "Not taken"}</span></a>
             ${lastOf(p.id) ? `<a class="hk-res" href="#/hsk/result/${esc(p.id)}">Result</a>` : ""}</div>`;
-        }).join("")}</div>` : `<p class="note">${owner ? "No papers on this device yet. Connect to the internet to fetch them." : "Real papers open on the owner's account."}</p>`}
+        }).join("")}</div>` : `<p class="note hk-why">${whyNoPapers(status, owner)}</p>`}
         <span class="lbl">分项练习 Practice by part</span>
         <div class="hk-parts">${PARTS[lv].map((pid) => `<a class="hk-part" href="#/hsk/practice/${lv}/${pid}"><b>${secCn(pid)} ${partName(pid)}</b><span class="muted">${kindName(lv, pid)}</span></a>`).join("")}</div>
         </section>`;
@@ -66,9 +68,21 @@ async function home(host) {
     </div>`;
     countMistakes().then((n) => { const el = $("#hkMcount", host); if (el) el.textContent = n ? `${n} to put right` : "Nothing yet"; });
   };
-  draw(cachedList());
-  const r = await paperList();
-  if (host.isConnected && r.list.length) draw(r.list);
+  const fetchList = async () => {
+    status = "loading"; draw(cachedList());
+    const r = await paperList();
+    status = r.list.length ? "ok" : lastStatus;
+    if (host.isConnected) draw(r.list.length ? r.list : cachedList());
+  };
+  host.onclick = (e) => {
+    if (e.target.closest("[data-signin]")) { e.preventDefault(); openAccount(); }
+    else if (e.target.closest("[data-retry]")) fetchList();
+  };
+  screen.onLeave(() => { host.onclick = null; });
+  const again = () => { if (host.isConnected && status !== "ok" && status !== "loading") fetchList(); };
+  addEventListener("online", again);
+  screen.onLeave(() => removeEventListener("online", again));
+  await fetchList();
 }
 
 /* ---------- Result of the last sitting ---------- */

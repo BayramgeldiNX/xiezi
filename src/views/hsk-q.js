@@ -177,3 +177,12 @@ export const spokenLines = (q) => [...(q.passage && q.shared?.[0] === q.n ? [q.l
 export const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 export { KIND_EN, builtOf };
 export const playIcon = () => icon("speaker");
+
+// What to say when no papers could be fetched, by the reason (lastStatus in papers.js). Empty while still loading.
+export function whyNoPapers(status, owner) {
+  if (status === "loading") return "Fetching the papers…";
+  if (status === "signed-out") return `<a href="#" data-signin>Sign in</a> to fetch the papers.`;
+  if (status === "not-owner" || (!owner && status === "ok")) return "Real papers open on the owner's account.";
+  if (status === "offline") return `Can't reach the server. Check the internet or VPN. <button class="btn" type="button" data-retry>Try again</button>`;
+  return `The papers didn't load (${esc(status)}). <button class="btn" type="button" data-retry>Try again</button>`;
+}

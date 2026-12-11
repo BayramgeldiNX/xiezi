@@ -12,9 +12,10 @@ import * as screen from "../lib/screen.js";
 import * as R from "../hsk/run.js";
 import { LEVELS, PASS, CHECK_MINUTES, minutesOf, partName } from "../hsk/format.js";
 import { grade, isAnswered } from "../hsk/grade.js";
-import { getPaper, getAssets } from "../hsk/papers.js";
+import { getPaper, getAssets, lastStatus } from "../hsk/papers.js";
 import { saveSitting } from "../hsk/store.js";
-import { drawQuestion, player, wait, qLabel, spokenLines } from "./hsk-q.js";
+import { drawQuestion, player, wait, qLabel, spokenLines, whyNoPapers } from "./hsk-q.js";
+import { openAccount } from "./account.js";
 
 const KEY = "xz-hsk-run";
 const GAP = { judge: 7000, pick: 7000, choice: 9000 };   // time to answer after a question's second play
@@ -33,7 +34,8 @@ const set = (run) => { S.run = run; persist(); };
 const secs = () => R.sections(S.paper);
 const sec = () => secs()[S.run.sec];
 
-export async function openMock(host, id, { done, leave }) {
+export async function openMock(host, id, opts) {
+  const { done, leave } = opts;
   const me = S = { host, id, done, leave, paper: null, assets: null, run: null, over: false, last: null, audio: 0, pl: null, sheet: false, paused: false };
   host.innerHTML = `<div class="panel ex-card"><p class="note">Getting the paper…</p></div>`;
   const onVis = () => {
@@ -58,9 +60,11 @@ export async function openMock(host, id, { done, leave }) {
   const paper = await getPaper(id);
   if (S !== me) return;
   if (!paper) {
-    host.innerHTML = `<div class="panel ex-none"><h2>This paper is not on this device</h2><p class="note">Mock papers open on the owner's account. Connect to the internet once to save it.</p>
+    host.innerHTML = `<div class="panel ex-none"><h2>This paper didn't open</h2><p class="note">${whyNoPapers(lastStatus, true)}</p>
       <button class="btn primary" type="button" data-leave>Back</button></div>`;
     $("[data-leave]", host).addEventListener("click", leave);
+    $("[data-signin]", host)?.addEventListener("click", (e) => { e.preventDefault(); openAccount(); });
+    $("[data-retry]", host)?.addEventListener("click", () => openMock(host, id, opts));
     return;
   }
   me.paper = paper;

@@ -47,6 +47,7 @@ function bytes(b64, type) {
 export async function paperList() {
   if (DEV) { const list = await devJson("index.json"); if (list) { try { localStorage.setItem(INDEX_KEY, JSON.stringify(list)); } catch {} return { status: "ok", list }; } }
   const r = await hskDoc("meta/index");
+  lastStatus = r.status;
   if (r.status === "ok") {
     try {
       const list = JSON.parse(str(r.fields.list));
@@ -62,6 +63,9 @@ export function cachedList() {
   try { return JSON.parse(localStorage.getItem(INDEX_KEY) || "[]"); } catch { return []; }
 }
 
+// Why the last cloud read failed ("ok" | "signed-out" | "not-owner" | "offline" | "none" | "error"), for the screens.
+export let lastStatus = "ok";
+
 const mem = new Map();
 // The paper itself (questions, answers, transcripts), newest version.
 export async function getPaper(id) {
@@ -71,6 +75,7 @@ export async function getPaper(id) {
   const saved = await idbGet(`p:${id}`);
   if (saved && (!want || saved.v === want)) { mem.set(id, saved); return saved; }
   const r = await hskDoc(`papers/${encodeURIComponent(id)}`);
+  lastStatus = r.status;
   if (r.status !== "ok") return saved || null;
   try {
     const paper = JSON.parse(str(r.fields.json));
