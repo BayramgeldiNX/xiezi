@@ -21,11 +21,15 @@ for (const b of fs.readdirSync(books)) for (const f of fs.readdirSync(path.join(
 // single-character words in the lessons already have pinyin
 for (const b of fs.readdirSync(books)) for (const f of fs.readdirSync(path.join(books, b)).filter((f) => /^lesson/.test(f)))
   for (const w of JSON.parse(fs.readFileSync(path.join(books, b, f), "utf8")).words || []) if ([...w.w].length === 1) known.add(w.w);
+// Hand-checked readings, for characters whose first CC-CEDICT reading is not the one the lessons use.
+const READING = { "吵": "chǎo", "阝": "fù", "⻊": "zú", "⻗": "yǔ", "礻": "shì", "钅": "jīn", "撇": "piě", "泡": "pào", "派": "pài", "炮": "pào", "石": "shí", "页": "yè", "炸": "zhà", "转": "zhuàn" };
 const out = { "〇": "líng" };
 for (const c of [...seen].sort()) {
   if (known.has(c) || out[c]) continue;
-  const shard = path.join(root, "public/dict", `${c.codePointAt(0) % 64}.json`);
-  const rs = JSON.parse(fs.readFileSync(shard, "utf8"))[c] || [];
+  if (READING[c]) { out[c] = READING[c]; continue; }
+  const entry = (k) => JSON.parse(fs.readFileSync(path.join(root, "public/dict", `${k.codePointAt(0) % 64}.json`), "utf8"))[k];
+  let rs = entry(c) || [];
+  if (typeof rs === "string") rs = entry(rs) || []; // a traditional form points to its simplified entry (門 → 门)
   const hit = (rs.find((r) => !/^\p{Lu}/u.test(r[0])) || rs[0])?.[0]?.toLowerCase(); // skip surname-only readings
   if (hit) out[c] = hit;
   else console.log("no pinyin found for", c);

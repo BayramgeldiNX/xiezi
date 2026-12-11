@@ -29,7 +29,9 @@ export function sentencePy(hz) {
       prev = null;
       continue;
     }
-    if (s.t === "地" && prev && [...prev].length >= 2) { items.push({ py: "de" }); prev = s.t; continue; }
+    // 地 on its own: "de" after a word (一心一意地), else the ground "dì" (草地上). A lesson teaches 地 as "de",
+    // so the dictionary alone would read every lone 地 that way.
+    if (s.t === "地") { items.push({ py: prev && [...prev].length >= 2 ? "de" : "dì" }); prev = s.t; continue; }
     if ([...s.t].length >= 5) {
       for (const p of shortSegment(s.t)) items.push({ py: clean(wordPy(p.t, p.info)) });
     } else items.push({ py: clean(wordPy(s.t, s.info)) });

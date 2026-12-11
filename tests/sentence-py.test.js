@@ -40,5 +40,6 @@ describe("sentencePy fallbacks and punctuation", () => {
   it("reads 地 after a word as de, but not inside 地铁 or 地方", () => {
     expect(sentencePy("他一心一意地学汉语。")).toMatch(/yìxīnyíyì de xué/);
     expect(sentencePy("坐地铁")).toMatch(/dì/);
+    expect(sentencePy("我在草地上看见一匹白马。")).toMatch(/cǎo dì shang/);
   });
 });
