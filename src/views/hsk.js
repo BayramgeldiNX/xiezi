@@ -179,6 +179,8 @@ async function practicePart(host, level, pid) {
 
 // A practice round: one question at a time, the answer shown at once; every answer is kept (hk: keys).
 function practice(host, items, { title, back }) {
+  // A list of mistakes mixes parts and papers, so each question says where it is from.
+  const mixed = new Set(items.map((it) => `${it.paper.id}:${it.q.part}`)).size > 1;
   const st = { i: 0, value: undefined, shown: false, right: 0, pl: null, token: 0, missed: [] };
   screen.onLeave(() => { st.token++; st.pl?.stop(); clearWriters(); });
   screen.onKey((e) => {
@@ -206,7 +208,7 @@ function practice(host, items, { title, back }) {
     host.innerHTML = `<div class="panel focus hk-prac">
       <div class="q-head"><a class="q-x" href="${esc(back)}" aria-label="Leave" title="Leave">${icon("x")}</a>
         <div class="bar"><i style="width:${((st.i + 1) / items.length) * 100}%"></i></div><span class="progress">${st.i + 1} / ${items.length}</span></div>
-      <span class="lbl">${esc(title)} · 第${q.n}题</span>
+      <span class="lbl">${esc(title)} · ${mixed ? `${esc(paper.drill ? "练习 drill" : paper.id)} · ${esc(qLabel(q))}` : `第${q.n}题`}</span>
       ${q.sec === "listen" ? `<button class="btn ghost sm" type="button" id="hkPPlay">${icon("speaker")} Play again</button>` : ""}
       <div class="ex-stage" id="hkPStage"></div>
       <div class="controls dock">${st.shown ? `<button class="btn primary" type="button" id="hkPNext">${st.i === items.length - 1 ? "Finish" : "Next"}</button>` : instant(q) || q.kind === "hanzi" ? "" : `<button class="btn primary" type="button" id="hkPCheck" ${isAnswered(q, st.value) ? "" : "disabled"}>Check</button>`}</div>

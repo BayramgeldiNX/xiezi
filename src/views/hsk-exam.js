@@ -69,12 +69,15 @@ export async function openMock(host, id, opts) {
   }
   me.paper = paper;
   try { me.run = R.restore(paper, localStorage.getItem(KEY)); } catch { me.run = null; }
+  // A sitting left part-way opens on the cover: Continue is the tap that loads the recordings and pictures and
+  // lets the phone play sound again.
+  me.atCover = true;
   render();
 }
 
 /* ---------- Clock ---------- */
 function tick() {
-  if (!S?.run || S.over || document.hidden) return;
+  if (!S?.run || S.over || S.atCover || document.hidden) return;
   const now = performance.now(), ms = S.last == null ? 0 : Math.min(now - S.last, 5000);
   S.last = now;
   if (S.run.stage !== "q" || S.run.left === null || !ms) return;
@@ -90,7 +93,7 @@ function tick() {
 /* ---------- Pages ---------- */
 function render() {
   clearWriters();
-  const st = S.run?.stage || "cover";
+  const st = S.atCover ? "cover" : S.run?.stage || "cover";
   if (st === "done") return finish();
   ({ cover, card, q: question, confirm: confirmPage, self: selfPage })[st]();
   overlays();
@@ -128,6 +131,7 @@ async function go(run) {
     if (S !== me) return;
     if (me.assets.missing && note) note.textContent = "Some recordings could not be fetched: the device's voice reads those.";
   }
+  me.atCover = false; me.last = null;   // the clock runs again from here
   set(run);
   render();
   if (S.run.stage === "q" && sec().id === "listen") listenLoop();
