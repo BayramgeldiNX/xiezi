@@ -131,6 +131,6 @@ Pipeline:
 ## Build, test, ship
 - `npm run dev` (or preview_start `xiezi-dev`), `npm test` (vitest), `npm run build`.
 - Live checks after deploy: `npm run test:edge` and `node scripts/e2e/screens.mjs <url> <outdir>`.
-  Sync check: `npm run emulators`, then `npm run test:sync`.
+  Sync check: `npm run emulators`, then `npm run test:sync`. Daily review end to end (iPhone touch, swipes, keys, every size): `npm run test:daily -- <dev url>` (dev server only; set `CHROME` to use Chrome instead of Edge, e.g. chrome-headless-shell on Linux/WSL).
 - The hidden browser pane pauses requestAnimationFrame, so test animations in headless Edge (scripts/e2e).
 - PWA cache: an old install can show old bugs until it updates. Audio is cached at runtime (`xz-audio`), not precached.

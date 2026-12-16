@@ -1,8 +1,8 @@
 /* 温习 Daily review (views/daily.js). Counts use Anki's three meanings: new, learning, to review. */
 #dailyView { --dy-new: var(--amber); --dy-learn: var(--cinnabar); --dy-due: var(--jade); }
-#dailyView .fresh { color: var(--dy-new); }
-#dailyView .learn { color: var(--dy-learn); }
-#dailyView .due { color: var(--dy-due); }
+#dailyView .c-new { color: var(--dy-new); }
+#dailyView .c-learn { color: var(--dy-learn); }
+#dailyView .c-due { color: var(--dy-due); }
 #dailyView kbd { display: none; }
 
 .dy-today { display: grid; gap: 16px; justify-items: center; text-align: center; padding: 8px 0 4px; }
@@ -12,44 +12,79 @@
 .dy-big span { font-size: .8125rem; color: var(--muted); max-width: 16ch; }
 .dy-note { margin: 0; font-size: .8125rem; color: var(--muted); text-wrap: balance; }
 .dy-h { margin: 24px 0 8px; font-size: .8125rem; font-weight: 700; color: var(--muted); letter-spacing: .02em; }
-.dy-book { grid-template-columns: minmax(0, 1fr) auto; min-height: 60px; }
+.dy-books { display: grid; border-radius: var(--r2); background: var(--card); overflow: hidden; }
+.dy-brow { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 0 12px 0 16px; border: 0; border-top: 1px solid var(--line); background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; touch-action: manipulation; transition: background-color var(--fast) var(--ease); }
+.dy-brow:first-child { border-top: 0; }
+.dy-brow:active { background: var(--card2); }
+.dy-brow .t { flex: 1; min-width: 0; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dy-brow .dy-counts { font-size: .875rem; }
+.dy-brow .chev { color: var(--muted); display: grid; }
 .dy-counts { display: inline-flex; gap: 10px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .dy-counts .n { padding-bottom: 1px; border-bottom: 2px solid transparent; }
 .dy-counts .n.cur { border-bottom-color: currentColor; }
 .dy-links { justify-content: center; margin-top: 20px; }
 
-/* study */
-.dy-study { display: grid; gap: 16px; justify-items: center; }
-.dy-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; width: min(100%, 560px); }
-.dy-tag { font-size: .8125rem; color: var(--muted); }
-.dy-card { width: min(100%, 560px); min-height: 240px; display: grid; align-content: center; justify-items: center; gap: 8px; padding: 24px 16px; border-radius: var(--r2); background: var(--card); text-align: center; cursor: pointer; }
-.dy-card.open { cursor: default; }
-.dy-card hr { width: 100%; border: 0; border-top: 1px solid var(--line); margin: 8px 0; }
-.dy-hz { font-family: var(--display); font-size: clamp(3.25rem, 14vw, 5.5rem); font-weight: 700; line-height: 1.1; overflow-wrap: anywhere; }
-.dy-en { font-size: clamp(1.35rem, 5.5vw, 1.9rem); font-weight: 700; line-height: 1.3; text-wrap: balance; }
+/* study: one column that fills the screen; the answer buttons sit low, where a thumb rests */
+.dy-study { display: flex; flex-direction: column; gap: 12px; width: min(100%, 560px); margin: 0 auto; min-height: calc(100dvh - 160px - var(--safe-t) - var(--safe-b)); }
+.dy-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.dy-icon { width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; touch-action: manipulation; transition: color var(--fast) var(--ease), transform var(--fast) var(--spring); }
+.dy-icon:not(:disabled):hover { color: var(--ink); }
+.dy-icon:not(:disabled):active { transform: scale(.9); }
+.dy-icon:disabled { opacity: .3; cursor: default; }
+.dy-icon .ic { transform: scaleX(-1); }
+.dy-card { position: relative; flex: 1 1 auto; min-height: 260px; display: grid; align-content: center; justify-items: center; gap: 8px; padding: 28px 20px; border-radius: var(--r2); background: var(--card); text-align: center; cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; will-change: transform; }
+.dy-card.open { cursor: grab; }
+.dy-card hr { width: 40%; border: 0; border-top: 1px solid var(--line); margin: 6px 0; }
+/* While dragging: a quiet ring and word in the colour of the grade it will give. */
+.dy-card::before, .dy-card::after { position: absolute; pointer-events: none; opacity: var(--pull, 0); color: var(--pull-c, transparent); }
+.dy-card::after { content: ""; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 2px currentColor; }
+.dy-card::before { top: 14px; font-size: .8125rem; font-weight: 700; letter-spacing: .04em; }
+.dy-card[data-pull="good"] { --pull-c: var(--jade); }
+.dy-card[data-pull="again"] { --pull-c: var(--cinnabar); }
+.dy-card[data-pull="good"]::before { content: "Good"; left: 18px; }
+.dy-card[data-pull="again"]::before { content: "Again"; right: 18px; }
+.dy-hz { font-family: var(--display); font-size: clamp(3.5rem, 18vw, 6rem); font-weight: 700; line-height: 1.1; overflow-wrap: anywhere; }
+.dy-en { font-size: clamp(1.4rem, 6vw, 1.9rem); font-weight: 700; line-height: 1.3; text-wrap: balance; }
 .dy-ask { margin: 0; font-size: .8125rem; color: var(--muted); }
-.dy-listen { width: 88px; height: 88px; border-radius: 50%; border: 0; background: var(--card2); color: var(--ink); cursor: pointer; display: grid; place-items: center; }
+.dy-listen { width: 96px; height: 96px; border-radius: 50%; border: 0; background: var(--card2); color: var(--ink); cursor: pointer; display: grid; place-items: center; touch-action: manipulation; transition: transform var(--fast) var(--spring); }
+.dy-listen:active { transform: scale(.94); }
 .dy-listen .ic { width: 40px; height: 40px; }
+/* Once the answer shows, the big speaker steps back so the answer leads. */
+.dy-listen, .dy-listen .ic { transition: width var(--med) var(--ease), height var(--med) var(--ease), transform var(--fast) var(--spring); }
+.dy-card.open .dy-listen { width: 52px; height: 52px; }
+.dy-card.open .dy-listen .ic { width: 24px; height: 24px; }
+.dy-card.open .dy-ask { display: none; }
 .dy-back { display: grid; gap: 4px; justify-items: center; max-width: 100%; }
-.dy-back .hz { font-family: var(--display); font-size: clamp(2.2rem, 9vw, 3.5rem); font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
+.dy-back .hz { font-family: var(--display); font-size: clamp(2.6rem, 13vw, 4rem); font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
 .dy-back .py { font-size: 1.375rem; }
 .dy-back .en { color: var(--muted); font-size: 1.125rem; text-wrap: balance; }
 .dy-say { display: flex; gap: 8px; margin-top: 4px; }
-.dy-ex { display: grid; gap: 2px; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); font-size: .9375rem; }
-.dy-ex .hz { font-family: var(--display); font-size: 1.25rem; font-weight: 400; }
+.dy-ex { display: grid; gap: 2px; margin-top: 14px; font-size: .9375rem; }
+.dy-ex .hz { font-family: var(--display); font-size: 1.2rem; font-weight: 400; }
 .dy-ex .py, .dy-ex .en { color: var(--muted); font-size: .875rem; }
+.dy-tag { margin: 0; text-align: center; font-size: .75rem; color: var(--muted); }
 
-.dy-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; width: min(100%, 560px); }
-.dy-show { grid-column: 1 / -1; }
-.dy-g { display: grid; justify-items: center; gap: 2px; min-height: 64px; padding: 8px 4px; border: 0; border-radius: var(--r2); background: var(--card2); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; touch-action: manipulation; }
+.dy-bar { position: sticky; bottom: calc(8px + var(--safe-b)); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.dy-show { grid-column: 1 / -1; min-height: 60px; border: 0; border-radius: var(--r2); background: var(--ink); color: var(--paper); font: inherit; font-weight: 700; font-size: 1.0625rem; cursor: pointer; touch-action: manipulation; transition: transform var(--fast) var(--spring); }
+.dy-g { display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 60px; padding: 6px 2px; border: 0; border-radius: var(--r2); background: var(--card); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; touch-action: manipulation; transition: transform var(--fast) var(--spring), background-color var(--fast) var(--ease); }
 .dy-g small { font-size: .75rem; font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
 .dy-g.g1 { color: var(--cinnabar); }
-.dy-g.g3 { background: var(--cta); color: var(--cta-ink); }
-.dy-g.g3 small { color: inherit; opacity: .8; }
-.dy-g:active { transform: scale(.97); }
-.dy-tools { justify-content: center; }
-.dy-fin { justify-items: center; text-align: center; }
-.dy-fin p { margin: 0; color: var(--muted); }
+.dy-g.g3 { background: var(--ink); color: var(--paper); }
+.dy-g.g3 small { color: inherit; opacity: .7; }
+.dy-g:active, .dy-show:active { transform: scale(.95); }
+.dy-foot { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 12px; min-height: 44px; }
+.dy-hint { font-size: .75rem; color: var(--muted); }
+.dy-link { min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--muted); font: inherit; font-size: .8125rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.dy-fin { display: grid; justify-items: center; gap: 8px; text-align: center; padding: 48px 0 24px; }
+.dy-seal { width: 72px; height: 72px; display: grid; place-items: center; border-radius: var(--r-seal, 14px); background: var(--cinnabar); color: #fff; font-family: var(--display); font-size: 2.25rem; font-weight: 700; }
+.dy-fin-t { margin: 8px 0 0; font-weight: 700; font-size: 1.25rem; }
+.dy-fin .controls { margin-top: 12px; justify-content: center; }
+
+/* Phones: no page title row's worth of extra space, bigger thumb buttons. */
+@media (max-width: 600px) {
+  .dy-study { gap: 10px; min-height: calc(100dvh - 140px - var(--safe-t) - var(--safe-b)); }
+  .dy-g, .dy-show { min-height: 64px; }
+}
 
 /* stats */
 .dy-stats .dy-big { justify-content: flex-start; }
@@ -76,4 +111,8 @@
 @media screen and (min-width: 1200px) and (hover: hover) and (pointer: fine) {
   #dailyView kbd { display: inline; margin-left: 6px; font: inherit; font-size: .75rem; opacity: .6; }
   .dy-g kbd { margin-left: 0; }
+}
+
+@media (max-width: 600px) {
+  #dyStudy { width: 100%; min-height: 60px; }
 }
