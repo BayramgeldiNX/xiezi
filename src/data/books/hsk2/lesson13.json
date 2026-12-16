@@ -103,6 +103,26 @@
         "py": "Dào le lùkǒu wǎng yòu zǒu.",
         "en": "At the intersection, turn right."
       }
+    },
+    {
+      "w": "杨笑笑",
+      "py": "Yáng Xiàoxiao",
+      "en": "Yang Xiaoxiao (a name)",
+      "ex": {
+        "hz": "杨笑笑是我的同学。",
+        "py": "Yáng Xiàoxiao shì wǒ de tóngxué.",
+        "en": "Yang Xiaoxiao is my classmate."
+      }
+    },
+    {
+      "w": "长",
+      "py": "zhǎng",
+      "en": "to grow; to develop",
+      "ex": {
+        "hz": "孩子长得很快。",
+        "py": "Háizi zhǎng de hěn kuài.",
+        "en": "The child is growing fast."
+      }
     }
   ],
   "readings": [

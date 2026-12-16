@@ -93,6 +93,36 @@
         "py": "Nǐ shì Zhōngguó rén ma?",
         "en": "Are you Chinese?"
       }
+    },
+    {
+      "w": "李月",
+      "py": "Lǐ Yuè",
+      "en": "Li Yue (a name)",
+      "ex": {
+        "hz": "我叫李月。",
+        "py": "Wǒ jiào Lǐ Yuè.",
+        "en": "My name is Li Yue."
+      }
+    },
+    {
+      "w": "美国",
+      "py": "Měiguó",
+      "en": "the United States",
+      "ex": {
+        "hz": "她是美国人。",
+        "py": "Tā shì Měiguó rén.",
+        "en": "She is American."
+      }
+    },
+    {
+      "w": "中国",
+      "py": "Zhōngguó",
+      "en": "China",
+      "ex": {
+        "hz": "我是中国人。",
+        "py": "Wǒ shì Zhōngguó rén.",
+        "en": "I'm Chinese."
+      }
     }
   ],
   "readings": [

@@ -103,6 +103,26 @@
         "py": "Wǒmen qù chī fàn ba.",
         "en": "Let's go eat."
       }
+    },
+    {
+      "w": "大卫",
+      "py": "Dàwèi",
+      "en": "David (a name)",
+      "ex": {
+        "hz": "大卫在看电视。",
+        "py": "Dàwèi zài kàn diànshì.",
+        "en": "David is watching TV."
+      }
+    },
+    {
+      "w": "学",
+      "py": "xué",
+      "en": "to study; to learn",
+      "ex": {
+        "hz": "我在学汉语。",
+        "py": "Wǒ zài xué Hànyǔ.",
+        "en": "I'm learning Chinese."
+      }
     }
   ],
   "readings": [

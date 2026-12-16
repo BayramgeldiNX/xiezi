@@ -223,6 +223,46 @@
         "py": "Wǒ xǐhuan liǎojiě Zhōngguó wénhuà.",
         "en": "I like learning about Chinese culture."
       }
+    },
+    {
+      "w": "春节",
+      "py": "Chūnjié",
+      "en": "Spring Festival",
+      "ex": {
+        "hz": "春节的时候，我去哥哥家。",
+        "py": "Chūnjié de shíhou, wǒ qù gēge jiā.",
+        "en": "At Spring Festival I go to my brother's home."
+      }
+    },
+    {
+      "w": "歌舞",
+      "py": "gēwǔ",
+      "en": "song and dance",
+      "ex": {
+        "hz": "她很喜欢歌舞。",
+        "py": "Tā hěn xǐhuan gēwǔ.",
+        "en": "She likes singing and dancing very much."
+      }
+    },
+    {
+      "w": "香瓜",
+      "py": "xiāngguā",
+      "en": "muskmelon",
+      "ex": {
+        "hz": "夏天我喜欢吃香瓜。",
+        "py": "Xiàtiān wǒ xǐhuan chī xiāngguā.",
+        "en": "In summer I like eating muskmelon."
+      }
+    },
+    {
+      "w": "中秋节",
+      "py": "Zhōngqiūjié",
+      "en": "Mid-Autumn Festival",
+      "ex": {
+        "hz": "中秋节的晚上，月亮很大。",
+        "py": "Zhōngqiūjié de wǎnshang, yuèliang hěn dà.",
+        "en": "On the night of the Mid-Autumn Festival the moon is big."
+      }
     }
   ],
   "readings": [

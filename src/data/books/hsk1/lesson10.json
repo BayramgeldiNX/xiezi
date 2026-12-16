@@ -143,6 +143,36 @@
         "py": "Wǒ de shū zài diànnǎo yòubian.",
         "en": "My book is to the right of the computer."
       }
+    },
+    {
+      "w": "王方",
+      "py": "Wáng Fāng",
+      "en": "Wang Fang (a name)",
+      "ex": {
+        "hz": "王方是我的朋友。",
+        "py": "Wáng Fāng shì wǒ de péngyou.",
+        "en": "Wang Fang is my friend."
+      }
+    },
+    {
+      "w": "谢朋",
+      "py": "Xiè Péng",
+      "en": "Xie Peng (a name)",
+      "ex": {
+        "hz": "谢朋在这儿。",
+        "py": "Xiè Péng zài zhèr.",
+        "en": "Xie Peng is here."
+      }
+    },
+    {
+      "w": "没",
+      "py": "méi",
+      "en": "not (have); there is not",
+      "ex": {
+        "hz": "他今天没来。",
+        "py": "Tā jīntiān méi lái.",
+        "en": "He didn't come today."
+      }
     }
   ],
   "readings": [

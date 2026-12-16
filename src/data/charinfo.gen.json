@@ -31316,6 +31316,118 @@
       }
     ]
   },
+  "王": {
+    "dec": "⿱一土",
+    "parts": [
+      {
+        "c": "一",
+        "py": "yī",
+        "en": "one"
+      },
+      {
+        "c": "土",
+        "py": "tǔ",
+        "en": "soil"
+      }
+    ],
+    "radical": {
+      "c": "王",
+      "py": "wáng",
+      "en": "king"
+    },
+    "hint": "A man 十 bridging heaven and earth (both 一)",
+    "type": "ideographic",
+    "phonetic": "",
+    "semantic": "",
+    "similar": [
+      {
+        "c": "玉",
+        "py": "yù",
+        "en": "jade"
+      },
+      {
+        "c": "主",
+        "py": "zhǔ",
+        "en": "to own"
+      },
+      {
+        "c": "土",
+        "py": "tǔ",
+        "en": "soil"
+      }
+    ]
+  },
+  "京": {
+    "dec": "⿳亠口小",
+    "parts": [
+      {
+        "c": "亠",
+        "py": "tóu",
+        "en": "lid"
+      },
+      {
+        "c": "口",
+        "py": "kǒu",
+        "en": "mouth"
+      },
+      {
+        "c": "小",
+        "py": "xiǎo",
+        "en": "small"
+      }
+    ],
+    "radical": {
+      "c": "亠",
+      "py": "tóu",
+      "en": "lid"
+    },
+    "hint": "A capital building on a hill",
+    "type": "pictographic",
+    "phonetic": "",
+    "semantic": "",
+    "similar": [
+      {
+        "c": "凉",
+        "py": "liáng",
+        "en": "cool"
+      },
+      {
+        "c": "谅",
+        "py": "liàng",
+        "en": "to excuse"
+      },
+      {
+        "c": "惊",
+        "py": "jīng",
+        "en": "to frighten"
+      }
+    ]
+  },
+  "卫": {
+    "dec": "⿱乛一",
+    "parts": [
+      {
+        "c": "乛",
+        "py": "ya",
+        "en": "kwukyel"
+      },
+      {
+        "c": "一",
+        "py": "yī",
+        "en": "one"
+      }
+    ],
+    "radical": {
+      "c": "乛",
+      "py": "ya",
+      "en": "kwukyel"
+    },
+    "hint": "",
+    "type": "",
+    "phonetic": "",
+    "semantic": "",
+    "similar": []
+  },
   "步": {
     "dec": "⿱止？",
     "parts": [
@@ -32001,6 +32113,31 @@
       }
     ]
   },
+  "杨": {
+    "dec": "⿰木昜",
+    "parts": [
+      {
+        "c": "木",
+        "py": "mù",
+        "en": "tree"
+      },
+      {
+        "c": "昜",
+        "py": "yáng",
+        "en": "bright"
+      }
+    ],
+    "radical": {
+      "c": "木",
+      "py": "mù",
+      "en": "tree"
+    },
+    "hint": "tree",
+    "type": "pictophonetic",
+    "phonetic": "",
+    "semantic": "木",
+    "similar": []
+  },
   "火": {
     "dec": "⿻丷人",
     "parts": [
@@ -32471,6 +32608,31 @@
         "en": "to compare"
       }
     ]
+  },
+  "角": {
+    "dec": "⿱⺈用",
+    "parts": [
+      {
+        "c": "⺈",
+        "py": "",
+        "en": ""
+      },
+      {
+        "c": "用",
+        "py": "yòng",
+        "en": "to use"
+      }
+    ],
+    "radical": {
+      "c": "角",
+      "py": "jiǎo",
+      "en": "angle"
+    },
+    "hint": "A rhinoceros or other animal horn",
+    "type": "pictographic",
+    "phonetic": "",
+    "semantic": "",
+    "similar": []
   },
   "季": {
     "dec": "⿱禾子",
@@ -35869,47 +36031,6 @@
         "c": "茫",
         "py": "máng",
         "en": "vague"
-      }
-    ]
-  },
-  "王": {
-    "dec": "⿱一土",
-    "parts": [
-      {
-        "c": "一",
-        "py": "yī",
-        "en": "one"
-      },
-      {
-        "c": "土",
-        "py": "tǔ",
-        "en": "soil"
-      }
-    ],
-    "radical": {
-      "c": "王",
-      "py": "wáng",
-      "en": "king"
-    },
-    "hint": "A man 十 bridging heaven and earth (both 一)",
-    "type": "ideographic",
-    "phonetic": "",
-    "semantic": "",
-    "similar": [
-      {
-        "c": "玉",
-        "py": "yù",
-        "en": "jade"
-      },
-      {
-        "c": "主",
-        "py": "zhǔ",
-        "en": "to own"
-      },
-      {
-        "c": "土",
-        "py": "tǔ",
-        "en": "soil"
       }
     ]
   },

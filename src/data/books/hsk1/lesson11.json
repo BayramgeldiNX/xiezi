@@ -113,6 +113,16 @@
         "py": "Wǒ sān tiān qián qù le Běijīng.",
         "en": "I went to Beijing three days ago."
       }
+    },
+    {
+      "w": "北京",
+      "py": "Běijīng",
+      "en": "Beijing",
+      "ex": {
+        "hz": "我想去北京。",
+        "py": "Wǒ xiǎng qù Běijīng.",
+        "en": "I want to go to Beijing."
+      }
     }
   ],
   "readings": [

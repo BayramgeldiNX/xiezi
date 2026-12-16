@@ -143,6 +143,16 @@
         "py": "Lǎoshī bǎ jīntiān de zuòyè xiě zài hēibǎn shàng.",
         "en": "The teacher wrote today's homework on the blackboard."
       }
+    },
+    {
+      "w": "钱包",
+      "py": "qiánbāo",
+      "en": "purse; wallet",
+      "ex": {
+        "hz": "我的钱包在桌子上。",
+        "py": "Wǒ de qiánbāo zài zhuōzi shang.",
+        "en": "My wallet is on the table."
+      }
     }
   ],
   "readings": [

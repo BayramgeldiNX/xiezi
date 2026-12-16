@@ -133,6 +133,26 @@
         "py": "Tiānqì bù hǎo huì yǐngxiǎng xīnqíng.",
         "en": "Bad weather can affect your mood."
       }
+    },
+    {
+      "w": "变",
+      "py": "biàn",
+      "en": "to change; to become",
+      "ex": {
+        "hz": "天气变冷了。",
+        "py": "Tiānqì biàn lěng le.",
+        "en": "The weather has turned cold."
+      }
+    },
+    {
+      "w": "哪里",
+      "py": "nǎli",
+      "en": "where (also: not at all, a modest reply to praise)",
+      "ex": {
+        "hz": "你做得真好！——哪里，哪里。",
+        "py": "Nǐ zuò de zhēn hǎo! — Nǎli, nǎli.",
+        "en": "You did really well! — Not at all."
+      }
     }
   ],
   "readings": [

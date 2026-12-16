@@ -133,6 +133,16 @@
         "py": "Wǒ xiǎng hē shuǐ.",
         "en": "I'd like some water."
       }
+    },
+    {
+      "w": "雨",
+      "py": "yǔ",
+      "en": "rain",
+      "ex": {
+        "hz": "今天有雨。",
+        "py": "Jīntiān yǒu yǔ.",
+        "en": "There's rain today."
+      }
     }
   ],
   "readings": [

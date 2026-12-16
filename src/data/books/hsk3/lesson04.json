@@ -193,6 +193,56 @@
         "py": "Lǐ Xiǎoměi shì wǒmen de lǎoshī.",
         "en": "Li Xiaomei is our teacher."
       }
+    },
+    {
+      "w": "分",
+      "py": "fēn",
+      "en": "minute (also: to distinguish; fen, 1/100 yuan)",
+      "ex": {
+        "hz": "这个苹果两块三毛五分。",
+        "py": "Zhège píngguǒ liǎng kuài sān máo wǔ fēn.",
+        "en": "This apple costs 2.35 yuan."
+      }
+    },
+    {
+      "w": "角",
+      "py": "jiǎo",
+      "en": "jiao, 1/10 yuan",
+      "ex": {
+        "hz": "一个苹果三元五角。",
+        "py": "Yí ge píngguǒ sān yuán wǔ jiǎo.",
+        "en": "One apple costs 3.5 yuan."
+      }
+    },
+    {
+      "w": "女孩儿",
+      "py": "nǚháir",
+      "en": "girl",
+      "ex": {
+        "hz": "那个女孩儿很聪明。",
+        "py": "Nàge nǚháir hěn cōngming.",
+        "en": "That girl is very clever."
+      }
+    },
+    {
+      "w": "鲜花",
+      "py": "xiānhuā",
+      "en": "fresh flowers",
+      "ex": {
+        "hz": "桌子上有一些鲜花。",
+        "py": "Zhuōzi shang yǒu yìxiē xiānhuā.",
+        "en": "There are some fresh flowers on the table."
+      }
+    },
+    {
+      "w": "照",
+      "py": "zhào",
+      "en": "to photograph",
+      "ex": {
+        "hz": "他喜欢给朋友照照片。",
+        "py": "Tā xǐhuan gěi péngyou zhào zhàopiàn.",
+        "en": "He likes taking photos of his friends."
+      }
     }
   ],
   "readings": [

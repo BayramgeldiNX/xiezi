@@ -173,6 +173,26 @@
         "py": "Nàge lánsè de shūbāo shì shéi de?",
         "en": "Whose is that blue schoolbag?"
       }
+    },
+    {
+      "w": "红",
+      "py": "hóng",
+      "en": "red",
+      "ex": {
+        "hz": "这个苹果很红。",
+        "py": "Zhège píngguǒ hěn hóng.",
+        "en": "This apple is very red."
+      }
+    },
+    {
+      "w": "粉",
+      "py": "fěn",
+      "en": "pink",
+      "ex": {
+        "hz": "这个杯子是粉的。",
+        "py": "Zhège bēizi shì fěn de.",
+        "en": "This cup is pink."
+      }
     }
   ],
   "readings": [

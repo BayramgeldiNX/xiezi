@@ -183,6 +183,46 @@
         "py": "Tā gāoxìng de tiào le qǐlai.",
         "en": "She jumped up happily."
       }
+    },
+    {
+      "w": "打",
+      "py": "dǎ",
+      "en": "to send (money) (also: to hit; to play; to make a call)",
+      "ex": {
+        "hz": "我给妈妈打了五百块钱。",
+        "py": "Wǒ gěi māma dǎ le wǔ bǎi kuài qián.",
+        "en": "I sent my mum 500 yuan."
+      }
+    },
+    {
+      "w": "贵",
+      "py": "guì",
+      "en": "expensive (also: your, honorific)",
+      "ex": {
+        "hz": "请问，您贵姓？",
+        "py": "Qǐngwèn, nín guì xìng?",
+        "en": "May I ask your surname?"
+      }
+    },
+    {
+      "w": "人名",
+      "py": "rénmíng",
+      "en": "name of a person",
+      "ex": {
+        "hz": "这本书里的人名很难记。",
+        "py": "Zhè běn shū li de rénmíng hěn nán jì.",
+        "en": "The names in this book are hard to remember."
+      }
+    },
+    {
+      "w": "外地",
+      "py": "wàidì",
+      "en": "other places; out of town",
+      "ex": {
+        "hz": "他是外地人。",
+        "py": "Tā shì wàidì rén.",
+        "en": "He is from out of town."
+      }
     }
   ],
   "readings": [

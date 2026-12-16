@@ -123,6 +123,36 @@
         "py": "Xiànzài chà shí fēn shí diǎn.",
         "en": "It's ten to ten now."
       }
+    },
+    {
+      "w": "到时候",
+      "py": "dào shíhou",
+      "en": "by then; at that time",
+      "ex": {
+        "hz": "到时候我给你打电话。",
+        "py": "Dào shíhou wǒ gěi nǐ dǎ diànhuà.",
+        "en": "I'll call you by then."
+      }
+    },
+    {
+      "w": "以后",
+      "py": "yǐhòu",
+      "en": "after; later",
+      "ex": {
+        "hz": "吃完饭以后，我们去走走。",
+        "py": "Chīwán fàn yǐhòu, wǒmen qù zǒuzou.",
+        "en": "After the meal, let's go for a walk."
+      }
+    },
+    {
+      "w": "怎么办",
+      "py": "zěnme bàn",
+      "en": "what to do",
+      "ex": {
+        "hz": "没有钱了，怎么办？",
+        "py": "Méiyǒu qián le, zěnme bàn?",
+        "en": "We have no money left; what should we do?"
+      }
     }
   ],
   "readings": [

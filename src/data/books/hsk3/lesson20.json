@@ -143,6 +143,16 @@
         "py": "Nǐ kàn, zhèli duōme piàoliang!",
         "en": "Look, how beautiful it is here!"
       }
+    },
+    {
+      "w": "认",
+      "py": "rèn",
+      "en": "to recognise; to identify",
+      "ex": {
+        "hz": "照片上的人，你认得吗？",
+        "py": "Zhàopiàn shang de rén, nǐ rènde ma?",
+        "en": "Do you recognise the person in the photo?"
+      }
     }
   ],
   "readings": [

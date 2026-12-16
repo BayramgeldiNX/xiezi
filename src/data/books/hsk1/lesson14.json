@@ -173,6 +173,16 @@
         "py": "Wǒmen dōu shì xuésheng.",
         "en": "We're all students."
       }
+    },
+    {
+      "w": "张",
+      "py": "Zhāng",
+      "en": "Zhang (a family name)",
+      "ex": {
+        "hz": "张先生是医生。",
+        "py": "Zhāng xiānsheng shì yīshēng.",
+        "en": "Mr. Zhang is a doctor."
+      }
     }
   ],
   "readings": [

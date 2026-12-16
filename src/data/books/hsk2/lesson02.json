@@ -133,6 +133,26 @@
         "py": "Nǐ míngtiān yǒu shíjiān ma?",
         "en": "Are you free tomorrow?"
       }
+    },
+    {
+      "w": "出",
+      "py": "chū",
+      "en": "to go out; to come out",
+      "ex": {
+        "hz": "他出去了。",
+        "py": "Tā chūqu le.",
+        "en": "He has gone out."
+      }
+    },
+    {
+      "w": "身体",
+      "py": "shēntǐ",
+      "en": "body; health",
+      "ex": {
+        "hz": "妈妈身体很好。",
+        "py": "Māma shēntǐ hěn hǎo.",
+        "en": "Mum is in very good health."
+      }
     }
   ],
   "readings": [

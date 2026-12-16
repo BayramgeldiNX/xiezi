@@ -153,6 +153,36 @@
         "py": "Jīntiān bǐ zuótiān gèng lěng.",
         "en": "Today is even colder than yesterday."
       }
+    },
+    {
+      "w": "帮",
+      "py": "bāng",
+      "en": "to help",
+      "ex": {
+        "hz": "我来帮你拿东西。",
+        "py": "Wǒ lái bāng nǐ ná dōngxi.",
+        "en": "Let me help you carry your things."
+      }
+    },
+    {
+      "w": "刚",
+      "py": "gāng",
+      "en": "just; only a short while ago",
+      "ex": {
+        "hz": "他刚到家。",
+        "py": "Tā gāng dào jiā.",
+        "en": "He has just got home."
+      }
+    },
+    {
+      "w": "音乐会",
+      "py": "yīnyuèhuì",
+      "en": "concert",
+      "ex": {
+        "hz": "我们晚上去听音乐会。",
+        "py": "Wǒmen wǎnshang qù tīng yīnyuèhuì.",
+        "en": "We're going to a concert this evening."
+      }
     }
   ],
   "readings": [

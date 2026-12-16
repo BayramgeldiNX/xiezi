@@ -173,6 +173,16 @@
         "py": "Xué Hànyǔ, tīng hé shuō dōu hěn zhòngyào.",
         "en": "When learning Chinese, listening and speaking are both important."
       }
+    },
+    {
+      "w": "房子",
+      "py": "fángzi",
+      "en": "house; building",
+      "ex": {
+        "hz": "他们的房子很大。",
+        "py": "Tāmen de fángzi hěn dà.",
+        "en": "Their house is very big."
+      }
     }
   ],
   "readings": [

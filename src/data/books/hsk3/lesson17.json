@@ -163,6 +163,26 @@
         "py": "Pǎo le yí ge xiǎoshí, wǒ kě jí le.",
         "en": "After running for an hour I was extremely thirsty."
       }
+    },
+    {
+      "w": "句",
+      "py": "jù",
+      "en": "measure word for sentences",
+      "ex": {
+        "hz": "这句话我不懂。",
+        "py": "Zhè jù huà wǒ bù dǒng.",
+        "en": "I don't understand this sentence."
+      }
+    },
+    {
+      "w": "一般来说",
+      "py": "yìbān lái shuō",
+      "en": "generally speaking",
+      "ex": {
+        "hz": "一般来说，我七点起床。",
+        "py": "Yìbān lái shuō, wǒ qī diǎn qǐchuáng.",
+        "en": "Generally speaking, I get up at seven."
+      }
     }
   ],
   "readings": [

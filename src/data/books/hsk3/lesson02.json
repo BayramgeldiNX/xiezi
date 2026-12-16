@@ -203,6 +203,36 @@
         "py": "Tā zuìjìn shòu le hěn duō.",
         "en": "He has got a lot thinner recently."
       }
+    },
+    {
+      "w": "办事",
+      "py": "bànshì",
+      "en": "to work; to handle affairs",
+      "ex": {
+        "hz": "他在办公室办事。",
+        "py": "Tā zài bàngōngshì bànshì.",
+        "en": "He is handling business in the office."
+      }
+    },
+    {
+      "w": "每天",
+      "py": "měi tiān",
+      "en": "every day",
+      "ex": {
+        "hz": "我每天早上喝牛奶。",
+        "py": "Wǒ měitiān zǎoshang hē niúnǎi.",
+        "en": "I drink milk every morning."
+      }
+    },
+    {
+      "w": "上",
+      "py": "shang",
+      "en": "on; above (also: shàng, to go up; to attend)",
+      "ex": {
+        "hz": "我们上楼吧。",
+        "py": "Wǒmen shàng lóu ba.",
+        "en": "Let's go upstairs."
+      }
     }
   ],
   "readings": [

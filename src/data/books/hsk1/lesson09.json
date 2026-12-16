@@ -133,6 +133,16 @@
         "py": "Wǒ bàba zài xuéxiào gōngzuò.",
         "en": "My dad works at a school."
       }
+    },
+    {
+      "w": "下",
+      "py": "xià",
+      "en": "under; below",
+      "ex": {
+        "hz": "小猫在椅子下。",
+        "py": "Xiǎo māo zài yǐzi xià.",
+        "en": "The kitten is under the chair."
+      }
     }
   ],
   "readings": [

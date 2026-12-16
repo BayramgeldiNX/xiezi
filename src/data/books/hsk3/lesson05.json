@@ -143,6 +143,36 @@
         "py": "Tiānqì yuè lái yuè rè le.",
         "en": "The weather is getting hotter and hotter."
       }
+    },
+    {
+      "w": "开",
+      "py": "kāi",
+      "en": "to drive; to open (also: to open out, to unfold)",
+      "ex": {
+        "hz": "春天到了，花开了。",
+        "py": "Chūntiān dào le, huā kāi le.",
+        "en": "Spring has come and the flowers have opened."
+      }
+    },
+    {
+      "w": "听说",
+      "py": "tīngshuō",
+      "en": "to hear about; to be told",
+      "ex": {
+        "hz": "我听说他回国了。",
+        "py": "Wǒ tīngshuō tā huí guó le.",
+        "en": "I heard he has gone back to his country."
+      }
+    },
+    {
+      "w": "有点儿",
+      "py": "yǒudiǎnr",
+      "en": "a little; a bit",
+      "ex": {
+        "hz": "今天有点儿冷。",
+        "py": "Jīntiān yǒudiǎnr lěng.",
+        "en": "It's a bit cold today."
+      }
     }
   ],
   "readings": [

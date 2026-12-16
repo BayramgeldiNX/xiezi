@@ -153,6 +153,16 @@
         "py": "Wǒ jiā fùjìn yǒu yí ge gōngyuán.",
         "en": "There's a park near my home."
       }
+    },
+    {
+      "w": "早",
+      "py": "zǎo",
+      "en": "early",
+      "ex": {
+        "hz": "今天我起得很早。",
+        "py": "Jīntiān wǒ qǐ de hěn zǎo.",
+        "en": "I got up very early today."
+      }
     }
   ],
   "readings": [

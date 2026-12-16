@@ -14167,5 +14167,43 @@
       "竖",
       "点"
     ]
+  },
+  "卫": {
+    "py": "wèi",
+    "en": "to guard; to defend",
+    "tip": "Simplified from 衛: feet patrolling round a wall. It means to <b>guard</b>; in 大卫 (David) it only gives the sound.",
+    "strokes": [
+      "横折钩",
+      "竖",
+      "横"
+    ]
+  },
+  "杨": {
+    "py": "yáng",
+    "en": "poplar; surname Yang",
+    "tip": "木 (tree) + a sound part also seen in 场 and 汤. A <b>poplar</b> tree, and a common surname: 杨.",
+    "strokes": [
+      "横",
+      "竖",
+      "撇",
+      "点",
+      "横折折折钩",
+      "撇",
+      "撇"
+    ]
+  },
+  "角": {
+    "py": "jiǎo",
+    "en": "horn; corner; jiao (1/10 yuan)",
+    "tip": "An old picture of an animal <b>horn</b>, pointed and ridged. A horn is a corner, and the small coin worth a tenth of a yuan is called a 角.",
+    "strokes": [
+      "撇",
+      "横撇",
+      "撇",
+      "横折钩",
+      "横",
+      "横",
+      "竖"
+    ]
   }
 }
