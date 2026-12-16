@@ -6,11 +6,14 @@
 //   users/{uid}/meta/place      { lid, word, tab, at }: where you were last (newest wins)
 //   users/{uid}/meta/profile    { nick, photo, at }: nickname and small photo (newest wins; lib/profile.js)
 //   users/{uid}/notebook/{word} a Notebook word; devices and Claude write single fields (merge)
+//   users/{uid}/srs/{device_day} { id, dev, day, r: JSON log }: Daily review answers of one device and day (srs/store.js)
+//   users/{uid}/meta/srs        Daily review settings (newest wins)
 //   users/{uid}/tests/{docId(book/test)} { k, d: { [deviceId]: { best, last, tries } } }: a test's results, one entry per device (exam/store.js)
 // Each device writes only its own d.{deviceId} entry, so devices never overwrite each other.
 import realConfig from "./firebase-config.js";
 import * as progress from "../progress/store.js";
 import * as notebook from "../notebook/store.js";
+import * as srs from "../srs/store.js";
 import * as exam from "../exam/store.js";
 import { docId } from "./ids.js";
 import { ownerFromStore } from "../pdf/pages.js";
@@ -99,8 +102,9 @@ function stop() {
   progress.setSyncer(null);
   setProfilePush(null);
   notebook.setSyncer(null);
+  srs.setSyncer(null);
   exam.setSyncer(null);
-  if (state.email) { progress.clearRemote(); notebook.clearRemote(); exam.clearRemote(); }
+  if (state.email) { progress.clearRemote(); notebook.clearRemote(); srs.clearRemote(); exam.clearRemote(); }
   setOwner(false);
   emit({ status: "signed-out", email: null });
 }
@@ -130,6 +134,13 @@ async function start(user) {
   const nbPush = (w, patch) => safely(() => F.setDoc(nbRef(w), { w, ...patch }, { merge: true }).then(() => notebook.confirm(w, patch)));
   notebook.setSyncer({ push: nbPush });
   notebook.pendingAll().forEach(([w, patch]) => nbPush(w, patch));
+  // Daily review log: each device writes whole documents of its own (one per day); settings: newest wins.
+  const srsRef = (id) => F.doc(db, "users", uid, "srs", docId(id));
+  const srsSetRef = F.doc(db, "users", uid, "meta", "srs");
+  srs.setSyncer({
+    push: (id, d) => { const v = d.v; safely(() => F.setDoc(srsRef(id), { id, dev: d.dev, day: d.day, r: JSON.stringify(d.r) }).then(() => srs.markSent(id, v))); },
+    pushSettings: (s) => safely(() => F.setDoc(srsSetRef, s)),
+  });
   // Test results: like progress items, each device writes only its own entry d.{deviceId}.
   const testRef = (k) => F.doc(db, "users", uid, "tests", docId(k));
   const testPush = (k, rec) => safely(() => F.setDoc(testRef(k), { k, d: { [dev]: rec } }, { merge: true }).then(() => exam.markUploaded(k, rec)));
@@ -213,7 +224,22 @@ async function start(user) {
     if (!testsReady && snap.metadata.fromCache === false) { testsReady = true; exam.unsentAll().forEach(([k, rec]) => testPush(k, rec)); }
   }, fail);
 
-  stopFns.push(items, sess, placeSub, profileSub, nb, tests);
+  const srsSub = F.onSnapshot(F.collection(db, "users", uid, "srs"), (snap) => {
+    snap.docChanges().forEach((ch) => {
+      const d = ch.doc.data();
+      if (ch.type === "removed") srs.applyRemoved(d.id);
+      else srs.applyRemote(d.id, d);
+    });
+    if (snap.docChanges().length) srs.remoteDone();
+  }, fail);
+  const srsSetSub = F.onSnapshot(srsSetRef, (snap) => {
+    const remote = snap.data();
+    if (srs.applyRemoteSettings(remote)) return;
+    const mine = srs.settings();
+    if (mine.at && mine.at > (remote?.at || 0)) safely(() => F.setDoc(srsSetRef, mine));
+  }, fail);
+
+  stopFns.push(items, sess, placeSub, profileSub, nb, tests, srsSub, srsSetSub);
 }
 
 /* ---------- private book content ---------- */

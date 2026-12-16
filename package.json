@@ -39,6 +39,7 @@
   "devDependencies": {
     "hanzi-writer-data": "^2.0.1",
     "sharp": "^0.35.5",
+    "ts-fsrs": "^6.0.1",
     "vite": "^8.3.5",
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.0.5"

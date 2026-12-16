@@ -24,6 +24,9 @@ import { openSearch } from "./views/search.js";
 import { openDictWord } from "./views/dictword.js";
 import { openNotebook, notebookChanged } from "./views/notebook.js";
 import * as notebook from "./notebook/store.js";
+import { openDaily, dailyTitle } from "./views/daily.js";
+import { dailyCounts } from "./srs/daily.js";
+import * as srsStore from "./srs/store.js";
 import { openShelf } from "./views/shelf.js";
 import { openHsk } from "./views/hsk.js";
 import { bookLinksFor, shelfVisible } from "./pdf/pages.js";
@@ -57,6 +60,7 @@ const OLD_TABS = { dict: "write", review: "write", cards: "words", tones: "liste
    #/shelf                      Shelf: the owner's textbooks (page images from the account)
    #/pdf/<id>[/<page>]          the book reader (page = PDF page number)
    #/notebook[/<word>]          Notebook: the word list, or one word (#/notebook/-/<kind> is a practice)
+   #/daily[/study[/<book>]|stats|settings]  Daily review: every book word as FSRS cards (views/daily.js)
    #/books                      all books
    #/book/<book>[/review]       one book: its lessons, or its review
    #/lesson/<book>/<n>/<tab>    a lesson (tabs: write, listen, speak, read, words, exercises)
@@ -64,7 +68,7 @@ const OLD_TABS = { dict: "write", review: "write", cards: "words", tones: "liste
    #/test/<book>/<id>           a timed test (s1…, mid1, mid2, final)
    #/hsk[/…]                    HSK: mock exams on real papers, practice by part, mistakes (views/hsk.js)
    Each page has its own address, so the Android / browser back gesture steps back one page. */
-const PAGES = ["home", "reviewView", "typingView", "searchView", "notebookView", "radicalsView", "shelfView", "pdfView", "booksView", "bookView", "lessonView", "printView", "testView", "hskView"];
+const PAGES = ["home", "reviewView", "typingView", "searchView", "notebookView", "dailyView", "radicalsView", "shelfView", "pdfView", "booksView", "bookView", "lessonView", "printView", "testView", "hskView"];
 let current = "home";
 let printLesson = null;
 let lastHash = null;       // the page hash of the last slide, null before the first page
@@ -80,7 +84,7 @@ function hideLoading() {
 // Exercises find their buttons by id (#qNext, #qStatus…), and document.querySelector returns the first match.
 // An old exercise left in a hidden tab or page would catch those lookups, so the visible one never showed
 // its answer or Next. Empty every exercise host that is not on screen; it is drawn again when shown.
-const EXERCISE_HOSTS = ["tab-listen", "tab-speak", "tab-read", "tab-words", "tab-exercises", "writePractice", "bookReview", "allReview", "typingBody", "notebookBody", "radicalsBody", "testBody", "hskBody"];
+const EXERCISE_HOSTS = ["tab-listen", "tab-speak", "tab-read", "tab-words", "tab-exercises", "writePractice", "bookReview", "allReview", "typingBody", "notebookBody", "dailyBody", "radicalsBody", "testBody", "hskBody"];
 function clearHiddenHosts() {
   for (const id of EXERCISE_HOSTS) {
     const el = $("#" + id);
@@ -88,7 +92,7 @@ function clearHiddenHosts() {
   }
 }
 // PC sidebar: the section the page belongs to is the chosen one (a lesson belongs to Books).
-const SIDE = { home: "home", booksView: "books", bookView: "books", lessonView: "books", printView: "books", testView: "books", reviewView: "review", typingView: "typing", searchView: "search", notebookView: "notebook", radicalsView: "radicals", shelfView: "shelf", pdfView: "shelf", hskView: "hsk" };
+const SIDE = { home: "home", booksView: "books", bookView: "books", lessonView: "books", printView: "books", testView: "books", reviewView: "review", typingView: "typing", searchView: "search", notebookView: "notebook", dailyView: "daily", radicalsView: "radicals", shelfView: "shelf", pdfView: "shelf", hskView: "hsk" };
 function markSide(id) {
   for (const a of $$("[data-side]")) {
     if (a.dataset.side === SIDE[id]) a.setAttribute("aria-current", "page");
@@ -155,6 +159,7 @@ async function route() {
     document.title = `${word || "Search"} · 写字本`;
     return word ? openDictWord(word) : openSearch();
   }
+  if (page === "daily") { showPage("dailyView"); document.title = `${dailyTitle(a)} · 写字本`; return openDaily(a, b); }
   if (page === "notebook") {
     showPage("notebookView"); document.title = "Notebook · 写字本";
     let word = null;
@@ -207,7 +212,7 @@ function back(to) {
 }
 let pdfFrom = "#/shelf";
 const upFrom = () => ({
-  booksView: "#/", reviewView: "#/", typingView: "#/", searchView: location.hash.startsWith("#/search/") ? "#/search" : "#/", notebookView: location.hash.startsWith("#/notebook/") ? "#/notebook" : "#/", radicalsView: radicalsUp(location.hash), shelfView: "#/", pdfView: pdfFrom, hskView: location.hash.startsWith("#/hsk/") ? "#/hsk" : "#/", bookView: "#/books", printView: `#/lesson/${printLesson}/write`, testView: `#/book/${location.hash.split("/")[2]}`,
+  booksView: "#/", reviewView: "#/", typingView: "#/", searchView: location.hash.startsWith("#/search/") ? "#/search" : "#/", notebookView: location.hash.startsWith("#/notebook/") ? "#/notebook" : "#/", dailyView: location.hash.startsWith("#/daily/") ? "#/daily" : "#/", radicalsView: radicalsUp(location.hash), shelfView: "#/", pdfView: pdfFrom, hskView: location.hash.startsWith("#/hsk/") ? "#/hsk" : "#/", bookView: "#/books", printView: `#/lesson/${printLesson}/write`, testView: `#/book/${location.hash.split("/")[2]}`,
   lessonView: `#/book/${app.L()?.book}`,
 })[current];
 
@@ -257,6 +262,8 @@ function renderHub() {
   $("#hubMeta").textContent = `${p.mastered}/${p.chars} characters`;
   const nbDue = notebook.dueWords().length;
   $("#notebookMeta").textContent = nbDue ? `${nbDue} to review` : "Save words from daily life";
+  const dc = dailyCounts();
+  $("#dailyMeta").textContent = dc.review + dc.learn + dc.fresh ? [dc.review + dc.learn && `${dc.review + dc.learn} to review`, dc.fresh && `${dc.fresh} new`].filter(Boolean).join(" · ") : "All done for today";
   const rl = learnedCount();
   $("#radicalsMeta").textContent = rl ? `${rl} of ${radicalTotal()} learned` : `${radicalTotal()} radicals`;
   $("#reviewMeta").textContent = due ? `${due} to review` : "Nothing to review right now";
@@ -456,6 +463,8 @@ $("#openReview").addEventListener("click", () => go("#/review"));
 $("#openTyping").addEventListener("click", () => go("#/typing"));
 $("#openSearch").addEventListener("click", () => go("#/search"));
 $("#openNotebook").addEventListener("click", () => go("#/notebook"));
+$("#openDaily").addEventListener("click", () => go("#/daily"));
+$("#dailyBack").addEventListener("click", () => back(upFrom()));
 $("#openRadicals").addEventListener("click", () => go("#/radicals"));
 $("#openShelf").addEventListener("click", () => go("#/shelf"));
 $("#openHsk").addEventListener("click", () => go("#/hsk"));
@@ -472,6 +481,11 @@ $("#wordNav").addEventListener("click", (e) => {
 notebook.onNotebook(() => {
   if (current === "home") renderHub();
   else if (current === "notebookView") notebookChanged();
+});
+// Daily review answers from another device: Home and the Daily page show the new counts (never mid-study).
+srsStore.onSrs(() => {
+  if (current === "home") renderHub();
+  else if (current === "dailyView" && /^#\/daily\/?$/.test(location.hash) && !$("#dailyBody .dy-study")) openDaily();
 });
 // Test results arriving from sync: the rows on the book page show the new best.
 onResults(() => {

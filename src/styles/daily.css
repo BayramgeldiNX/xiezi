@@ -1,0 +1,79 @@
+/* 温习 Daily review (views/daily.js). Counts use Anki's three meanings: new, learning, to review. */
+#dailyView { --dy-new: var(--amber); --dy-learn: var(--cinnabar); --dy-due: var(--jade); }
+#dailyView .fresh { color: var(--dy-new); }
+#dailyView .learn { color: var(--dy-learn); }
+#dailyView .due { color: var(--dy-due); }
+#dailyView kbd { display: none; }
+
+.dy-today { display: grid; gap: 16px; justify-items: center; text-align: center; padding: 8px 0 4px; }
+.dy-big { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 32px; }
+.dy-big > div { display: grid; justify-items: center; gap: 2px; min-width: 84px; }
+.dy-big b { font-size: clamp(2rem, 9vw, 2.75rem); font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.dy-big span { font-size: .8125rem; color: var(--muted); max-width: 16ch; }
+.dy-note { margin: 0; font-size: .8125rem; color: var(--muted); text-wrap: balance; }
+.dy-h { margin: 24px 0 8px; font-size: .8125rem; font-weight: 700; color: var(--muted); letter-spacing: .02em; }
+.dy-book { grid-template-columns: minmax(0, 1fr) auto; min-height: 60px; }
+.dy-counts { display: inline-flex; gap: 10px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.dy-counts .n { padding-bottom: 1px; border-bottom: 2px solid transparent; }
+.dy-counts .n.cur { border-bottom-color: currentColor; }
+.dy-links { justify-content: center; margin-top: 20px; }
+
+/* study */
+.dy-study { display: grid; gap: 16px; justify-items: center; }
+.dy-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; width: min(100%, 560px); }
+.dy-tag { font-size: .8125rem; color: var(--muted); }
+.dy-card { width: min(100%, 560px); min-height: 240px; display: grid; align-content: center; justify-items: center; gap: 8px; padding: 24px 16px; border-radius: var(--r2); background: var(--card); text-align: center; cursor: pointer; }
+.dy-card.open { cursor: default; }
+.dy-card hr { width: 100%; border: 0; border-top: 1px solid var(--line); margin: 8px 0; }
+.dy-hz { font-family: var(--display); font-size: clamp(3.25rem, 14vw, 5.5rem); font-weight: 700; line-height: 1.1; overflow-wrap: anywhere; }
+.dy-en { font-size: clamp(1.35rem, 5.5vw, 1.9rem); font-weight: 700; line-height: 1.3; text-wrap: balance; }
+.dy-ask { margin: 0; font-size: .8125rem; color: var(--muted); }
+.dy-listen { width: 88px; height: 88px; border-radius: 50%; border: 0; background: var(--card2); color: var(--ink); cursor: pointer; display: grid; place-items: center; }
+.dy-listen .ic { width: 40px; height: 40px; }
+.dy-back { display: grid; gap: 4px; justify-items: center; max-width: 100%; }
+.dy-back .hz { font-family: var(--display); font-size: clamp(2.2rem, 9vw, 3.5rem); font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
+.dy-back .py { font-size: 1.375rem; }
+.dy-back .en { color: var(--muted); font-size: 1.125rem; text-wrap: balance; }
+.dy-say { display: flex; gap: 8px; margin-top: 4px; }
+.dy-ex { display: grid; gap: 2px; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); font-size: .9375rem; }
+.dy-ex .hz { font-family: var(--display); font-size: 1.25rem; font-weight: 400; }
+.dy-ex .py, .dy-ex .en { color: var(--muted); font-size: .875rem; }
+
+.dy-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; width: min(100%, 560px); }
+.dy-show { grid-column: 1 / -1; }
+.dy-g { display: grid; justify-items: center; gap: 2px; min-height: 64px; padding: 8px 4px; border: 0; border-radius: var(--r2); background: var(--card2); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; touch-action: manipulation; }
+.dy-g small { font-size: .75rem; font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+.dy-g.g1 { color: var(--cinnabar); }
+.dy-g.g3 { background: var(--cta); color: var(--cta-ink); }
+.dy-g.g3 small { color: inherit; opacity: .8; }
+.dy-g:active { transform: scale(.97); }
+.dy-tools { justify-content: center; }
+.dy-fin { justify-items: center; text-align: center; }
+.dy-fin p { margin: 0; color: var(--muted); }
+
+/* stats */
+.dy-stats .dy-big { justify-content: flex-start; }
+.dy-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 20px; color: var(--muted); }
+.dy-list b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.dy-chart { display: grid; grid-template-columns: repeat(30, 1fr); gap: 2px; align-items: end; height: 120px; padding: 8px; border-radius: var(--r2); background: var(--card); }
+.dy-col { height: 100%; display: flex; align-items: flex-end; }
+.dy-col i { display: block; width: 100%; min-height: 1px; border-radius: 2px 2px 0 0; background: var(--dy-due); }
+.dy-axis { display: flex; justify-content: space-between; font-size: .75rem; color: var(--muted); margin-top: 4px; }
+.dy-leech { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.dy-leech li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.dy-leech .hz { font-family: var(--display); font-size: 1.25rem; font-weight: 700; }
+.dy-leech .btn { margin-left: auto; }
+
+/* settings */
+.dy-set { display: grid; gap: 20px; max-width: 560px; }
+.dy-field { display: grid; gap: 8px; }
+.dy-field > span { font-weight: 700; display: flex; justify-content: space-between; }
+.dy-field small { color: var(--muted); font-size: .8125rem; }
+.dy-field input[type="number"] { width: 120px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line2); border-radius: var(--r); background: var(--card); color: var(--ink); font: inherit; font-size: 1rem; }
+.dy-field input[type="range"] { width: 100%; min-height: 44px; accent-color: var(--ink); }
+.dy-set .seg { flex-wrap: wrap; border-radius: var(--r2); }
+
+@media screen and (min-width: 1200px) and (hover: hover) and (pointer: fine) {
+  #dailyView kbd { display: inline; margin-left: 6px; font: inherit; font-size: .75rem; opacity: .6; }
+  .dy-g kbd { margin-left: 0; }
+}
