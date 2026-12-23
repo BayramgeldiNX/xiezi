@@ -423,6 +423,7 @@ function matchGame(words) {
   const tiles = left.flatMap((w, i) => [{ w, side: "hz" }, { w: right[i], side: "en" }]);
   let sel = null, done = 0, errors = 0;
   const firstTry = new Set(set.map((w) => w.w));
+  const pyLine = (w) => `<span class="py">${tonePy(w.py || "")}</span>`;
   const t0 = Date.now();
   body().innerHTML = `<div class="panel">
     <span class="lbl">配对 · Match pairs</span>
@@ -441,6 +442,8 @@ function matchGame(words) {
     a.b.classList.remove("sel");
     if (a.t.w === t.w && a.t.side !== t.side) {
       a.b.classList.add("done"); b.classList.add("done");
+      // The pinyin appears under the word as soon as its pair is found.
+      (t.side === "hz" ? b : a.b).insertAdjacentHTML("beforeend", pyLine(t.w));
       $("#mStatus").style.color = ""; $("#mStatus").textContent = "";
       progress.record("mp:" + t.w.w, { ok: firstTry.has(t.w.w), miss: firstTry.has(t.w.w) ? 0 : 1 }, { sfx: "right" });
       say(t.w.w);
@@ -454,7 +457,8 @@ function matchGame(words) {
         $$(".tile.hz", body()).forEach((b) => {
           const d = document.createElement("div");
           d.className = "tile hz open";
-          d.innerHTML = charLinks(tiles[+b.dataset.i].w.w);
+          const { w } = tiles[+b.dataset.i];
+          d.innerHTML = `<span>${charLinks(w.w)}</span>${pyLine(w)}`;
           b.replaceWith(d);
         });
         wireBack(body());
