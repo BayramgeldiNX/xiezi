@@ -31,7 +31,7 @@ export function renderWords() {
   markWords();
 }
 
-// Small dot on each word chip: grey = new, amber = learning, green = known.
+// Small dot on each word chip: grey = new, amber = learning, blue = mastered.
 export function markWords() {
   $$("#words button").forEach((b) => {
     const w = app.L().words[+b.dataset.i];

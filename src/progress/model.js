@@ -50,12 +50,12 @@ export function charStatus(w) {
   return charMastered(w) ? "mastered" : "learning";
 }
 
-// A word is known when all its characters are mastered and its last dictation was perfect.
+// A word is mastered when all its characters are mastered; dictation does not matter.
 export function wordStatus(chars, get) {
   const d = get("d:" + chars.word);
   const cs = chars.list.map((c) => charStatus(get("w:" + c)));
   const f = get("f:" + chars.word);
-  if (cs.every((s) => s === "mastered") && d?.lastOk) return "known";
+  if (cs.length && cs.every((s) => s === "mastered")) return "mastered";
   if (cs.every((s) => s === "new") && !d?.n && !f?.n) return "new";
   return "learning";
 }

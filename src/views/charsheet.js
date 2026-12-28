@@ -147,7 +147,7 @@ function draw(c, { entry, base, family, senses, more }) {
         ${mine ? otherReadings(c, base.py, words).map(([py, w]) => `<div class="muted">Also read <span class="py">${tonePy(py)}</span> in ${esc(w)}</div>`).join("") : ""}
         <div class="controls">${base.py ? sayBtns(c, base.py, true) : ""}
           ${strokes ? `<span class="count">${strokes} strokes</span>` : ""}
-          ${mine ? `<span class="badge ${status === "mastered" ? "ok" : status === "learning" ? "learning" : ""}">${status === "mastered" ? "✓ Mastered" : status === "learning" ? "Learning" : "New"}</span>` : ""}</div>
+          ${mine ? `<span class="badge ${status === "mastered" ? "mastered" : status === "learning" ? "learning" : ""}">${status === "mastered" ? "✓ Mastered" : status === "learning" ? "Learning" : "New"}</span>` : ""}</div>
       </div>
     </div>
     <p class="cs-verdict ${kind.kind}">${esc(kind.text)}${verdictLink}</p>

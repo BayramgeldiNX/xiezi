@@ -19,7 +19,7 @@
   /* 墨 Ink (default). Spacing only from 4 8 12 16 24 32 48. UI text: .8125 / 1 / 1.25 / 1.5 / 2rem. */
   --paper: #0c1016; --card: #141a23; --card2: #1d2532; --ink: #f3ecdc; --muted: #8b95a6;
   --line: rgb(243 236 220 / .08); --line2: rgb(243 236 220 / .15); --ghost: #2a3445; --grid: #8f4b42;
-  --cinnabar: #ff7866; --cta: #d63f2b; --cta-ink: #fff; --jade: #5fd0ac; --amber: #f0bd55;
+  --cinnabar: #ff7866; --cta: #d63f2b; --cta-ink: #fff; --jade: #5fd0ac; --amber: #f0bd55; --mastered: #5aa9ff;
   --t1: #ff7a6b; --t2: #6fd38a; --t3: #86a9ff; --t4: #c99af0; --t5: #8e98a8;
   --press: rgb(243 236 220 / .06);
   --shadow: rgb(0 0 0 / .45); --scrim: rgb(0 0 0 / .55);
@@ -37,7 +37,7 @@
   /* 宣纸 Paper: warm rice paper, never stark white */
   --paper: #ece5d7; --card: #f6f1e7; --card2: #fbf8f1; --ink: #221e18; --muted: #6a6255;
   --line: rgb(34 30 24 / .09); --line2: rgb(34 30 24 / .17); --ghost: #d6ccb9; --grid: #c58474;
-  --cinnabar: #b3312a; --cta: #c2352a; --jade: #23735b; --amber: #9a6516;
+  --cinnabar: #b3312a; --cta: #c2352a; --jade: #23735b; --amber: #9a6516; --mastered: #1f63c9;
   --t1: #c22f26; --t2: #2a7a3a; --t3: #2c58b5; --t4: #7d38a8; --t5: #8a8274;
   --press: rgb(34 30 24 / .05);
   --shadow: rgb(70 50 25 / .15); --scrim: rgb(40 30 15 / .35);
@@ -47,7 +47,7 @@
   /* 春 Spring sun: warm, bright */
   --paper: #fbf1d9; --card: #fffaf0; --card2: #f6e6bf; --ink: #2b2416; --muted: #6f6450;
   --line: rgb(43 36 22 / .10); --line2: rgb(43 36 22 / .18); --ghost: #ecd9ae; --grid: #d08a6a;
-  --cinnabar: #c23a1c; --cta: #cf4620; --cta-ink: #fff; --jade: #2e8f5a; --amber: #a86f0a;
+  --cinnabar: #c23a1c; --cta: #cf4620; --cta-ink: #fff; --jade: #2e8f5a; --amber: #a86f0a; --mastered: #1f6fd6;
   --t1: #c22f26; --t2: #2a7a3a; --t3: #2c58b5; --t4: #7d38a8; --t5: #8a8274;
   --press: rgb(43 36 22 / .05);
   --shadow: rgb(90 55 20 / .15); --scrim: rgb(60 40 15 / .35);
@@ -57,7 +57,7 @@
   /* 漆 Red lacquer: warm dark. Gold (--jade) marks progress. */
   --paper: #2a1512; --card: #3a1f1a; --card2: #4a2a23; --ink: #f6e7cf; --muted: #c4a991;
   --line: rgb(246 231 207 / .09); --line2: rgb(246 231 207 / .17); --ghost: #5a372e; --grid: #b0563f;
-  --cinnabar: #ff8a6e; --cta: #c94430; --cta-ink: #fff; --jade: #f2c76b; --amber: #f0a95a;
+  --cinnabar: #ff8a6e; --cta: #c94430; --cta-ink: #fff; --jade: #f2c76b; --amber: #f0a95a; --mastered: #6db3ff;
   --t1: #ff7a6b; --t2: #6fd38a; --t3: #86a9ff; --t4: #c99af0; --t5: #a89a8c;
   --press: rgb(246 231 207 / .06);
   --shadow: rgb(10 0 0 / .5); --scrim: rgb(15 3 2 / .6);

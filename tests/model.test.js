@@ -54,14 +54,15 @@ describe("mastery", () => {
     expect(charStatus(null)).toBe("new");
     expect(charStatus({ n: 1, ok: 0, lastOk: false })).toBe("learning");
   });
-  it("word is known when all characters are mastered and dictation was perfect", () => {
+  it("word is mastered when all characters are mastered, whatever the dictation", () => {
     const db = {
       "w:你": { n: 2, ok: 2, lastOk: true }, "w:好": { n: 2, ok: 2, lastOk: true },
-      "d:你好": { n: 1, ok: 1, lastOk: true },
     };
     const get = (k) => db[k] || null;
-    expect(wordStatus({ word: "你好", list: ["你", "好"] }, get)).toBe("known");
+    expect(wordStatus({ word: "你好", list: ["你", "好"] }, get)).toBe("mastered");
     db["d:你好"] = { n: 2, ok: 1, lastOk: false };
+    expect(wordStatus({ word: "你好", list: ["你", "好"] }, get)).toBe("mastered");
+    db["w:好"] = { n: 3, ok: 2, lastOk: false };
     expect(wordStatus({ word: "你好", list: ["你", "好"] }, get)).toBe("learning");
     expect(wordStatus({ word: "谢谢", list: ["谢"] }, get)).toBe("new");
   });

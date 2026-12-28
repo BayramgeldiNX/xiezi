@@ -633,7 +633,7 @@ function wordList(words) {
   const rows = $("#wlRows");
   const dot = (w) => {
     const st = wordStatus({ word: w.w, list: wordChars(w) }, progress.get);
-    return st === "new" ? "" : `<span style="color:var(--${st === "known" ? "jade" : "amber"})">●</span>`;
+    return st === "new" ? "" : `<span style="color:var(--${st === "mastered" ? "mastered" : "amber"})">●</span>`;
   };
   const render = (q = "") => {
     const list = words.filter((w) => matchesWord(w, q));

@@ -125,7 +125,7 @@ details summary { cursor: pointer; color: var(--muted); }
 .char-grid button { aspect-ratio: 1; position: relative; border-radius: var(--r); border: 0; background: var(--card); color: var(--ink); font-family: var(--display); font-size: 1.75rem; font-weight: 700; cursor: pointer; transition: transform var(--fast) var(--spring), background-color var(--fast) var(--ease); }
 .char-grid button:hover { background: var(--card2); }
 .char-grid button[data-status="learning"]::after, .char-grid button[data-status="mastered"]::after { content: ""; position: absolute; top: 8px; right: 8px; width: 6px; height: 6px; border-radius: 50%; background: var(--amber); }
-.char-grid button[data-status="mastered"]::after { background: var(--jade); }
+.char-grid button[data-status="mastered"]::after { background: var(--mastered); box-shadow: 0 0 6px 1px color-mix(in srgb, var(--mastered) 60%, transparent); }
 .word-table { width: 100%; border-collapse: collapse; }
 .word-table td { padding: 8px 4px; border-bottom: 1px solid var(--line); vertical-align: middle; }
 .word-table .hz { font-family: var(--display); font-size: 1.25rem; font-weight: 700; white-space: nowrap; }
