@@ -60,6 +60,10 @@ _Avoid_: Section, skill, round
 One sitting of a paper, saved on the device until it is handed in.
 _Avoid_: Attempt, session
 
+**Sitting**:
+The last handed-in run of a test, kept in full (paper, answers, marks) so its details can be opened again as "last test".
+_Avoid_: History, archive
+
 **Score report**:
 The 成绩单 of one result of a test (the best one when opened from the book page, the one just handed in when opened from the result page): total, seal and each part's score, printable or saved as a picture.
 _Avoid_: Result page, certificate

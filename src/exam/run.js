@@ -129,7 +129,7 @@ const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
 const strs = (a) => Array.isArray(a) && a.every((s) => typeof s === "string");
 
 // A question the screen can draw.
-function drawable(q) {
+export function drawable(q) {
   if (!isObj(q) || !Number.isInteger(q.n)) return false;
   if (q.shape === "choice") return strs(q.options) && q.options.length >= 2 && Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.options.length;
   if (q.shape === "order") return strs(q.tiles) && strs(q.answer) && q.tiles.length === q.answer.length && q.answer.length > 0;

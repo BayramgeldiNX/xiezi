@@ -240,6 +240,7 @@ function cover() {
         ${mine ? `<button class="btn primary big" type="button" id="exBegin">Continue · ${mmss(saved.left)} left · ${c.answered} / ${c.total} answered</button>
           <button class="btn ghost" type="button" id="exAgain">Start again</button>`
           : `<button class="btn primary big" type="button" id="exBegin" ${other ? "disabled" : ""}>开始 Begin</button>`}
+        ${best?.last ? `<a class="btn big" href="#/test/${esc(book.id)}/${esc(test.id)}/last">See your last test · ${best.last.total} / 500</a>` : ""}
       </div>
     </div>`;
   wireLeave();

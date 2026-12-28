@@ -18,7 +18,7 @@ The owner uses it on iPhone 16 (home-screen PWA), Mi Pad 7 Pro and Windows. Prog
 
 ## Stack and layout
 - Vite + vite-plugin-pwa (generateSW, `registerType: prompt`), base `/xiezi/`. Plain JS modules, no framework.
-- `src/main.js` and `src/app.js`: hash router and home. Pages: `#/` home, `#/books`, `#/book/<id>`, `#/lesson/<id>/<tab>`, `#/review` (all books), `#/search`, `#/shelf`, `#/pdf/<id>/<page>`, `#/typing`, `#/print/<id>`, `#/test/<book>/<id>` (a test: `s1`…, `mid1`, `mid2`, `final`) and `#/test/<book>/<id>/report` (best score report), `#/hsk[/mock|result|practice|mistakes/…]` (HSK), `#/daily[/…]` (Daily review).
+- `src/main.js` and `src/app.js`: hash router and home. Pages: `#/` home, `#/books`, `#/book/<id>`, `#/lesson/<id>/<tab>`, `#/review` (all books), `#/search`, `#/shelf`, `#/pdf/<id>/<page>`, `#/typing`, `#/print/<id>`, `#/test/<book>/<id>` (a test: `s1`…, `mid1`, `mid2`, `final`) and `#/test/<book>/<id>/report` (best score report), `#/test/<book>/<id>/last` (the last sitting in full: mistakes, marked, all questions), `#/hsk[/mock|result|practice|mistakes/…]` (HSK), `#/daily[/…]` (Daily review).
   The route waits for `loadStrokes()` before lesson and print pages.
 - `src/pwa.js`: updates install on a calm page or the next page change.
 - `src/views/gate.js`: the sign-in wall. The published app shows only a sign-in form until an account is signed in (no Create account anywhere; sign-ups are for the owner only). A device signed in last time (`xz-in`) opens at once, so the app works offline; `checkStillAllowed` in `sync.js` signs out a switched-off account when online. Off in `npm run dev`; live checks (`test:edge`, `screens.mjs`) now stop at the wall.
@@ -52,7 +52,7 @@ The owner uses it on iPhone 16 (home-screen PWA), Mi Pad 7 Pro and Windows. Prog
   - `profile.js`: nickname + photo (Settings → Profile), `xz-profile`, synced to `users/{uid}/meta/profile`, newest `at` wins; the photo is a 256px WebP/JPEG data URL (no Storage). Shown in the Home title, the account chip, the sidebar Settings seal and inside the lesson ring (`.lm-face`; hold it to see it large: `src/views/face-peek.js`).
   - `typing-check.js`, `draw.js`, `compare.js`, `settings.js`, `theme.js`.
   - `qpinyin.js`: the 拼 Pinyin and 英 English switches in quizzes and in a test's mistakes, marked list and retry (`exam-result.js`). English comes from `data/sentence-en.gen.json` (made by `scripts/gen-sentence-en.mjs` from lesson `en` fields plus hand translations in `data/sentence-en/part-*.json`; `--todo N` lists new untranslated sentences).
-- `src/exam/`: tests. `plan.js` (where they sit and how big), `build.js` (picks a paper from lesson content), `grade.js` (scores and seals), `run.js` (one sitting, saved on the device), `store.js` (results, synced), `rows.js` (book-page rows).
+- `src/exam/`: tests. `plan.js` (where they sit and how big), `build.js` (picks a paper from lesson content), `grade.js` (scores and seals), `run.js` (one sitting, saved on the device), `store.js` (results, synced), `sittings.js` (the last sitting of each test with its paper and answers: localStorage `xz-sit:<book>/<test>`, synced to `users/{uid}/sittings`, fetched only when opened), `rows.js` (book-page rows).
 - `src/sync/`:
   - `sync.js`: Firebase sync; `bookContent()` reads private book content.
   - `content.js`: turns private texts into readings.

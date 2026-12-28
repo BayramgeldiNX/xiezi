@@ -19,7 +19,7 @@ const MONTHS = ["January", "February", "March", "April", "May", "June", "July", 
 
 // A saved result may come from another device through sync: every number is coerced and kept in its range.
 const num = (x, max) => Math.min(max, Math.max(0, Math.round(Number(x) || 0)));
-const dates = (at) => {
+export const dates = (at) => {
   const d = new Date(at);
   return isNaN(d) ? { zh: "—", en: "—" } : { zh: `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`, en: `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}` };
 };

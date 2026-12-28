@@ -36,6 +36,7 @@ import { openRadicals, radicalsUp, learnedCount, radicalTotal } from "./views/ra
 import { openPrint } from "./views/printsheet.js";
 import { openExam, savedRun } from "./views/exam.js";
 import { openBestReport } from "./views/exam-report.js";
+import { openLast } from "./views/exam-result.js";
 import { resultOf, onResults } from "./exam/store.js";
 import { bookRows, sealFor, markOf, MAX } from "./exam/rows.js";
 import { testOf } from "./exam/plan.js";
@@ -145,6 +146,7 @@ async function route() {
     hideLoading();
   }
   if (page === "test" && c === "report") { showPage("testView"); const tb = BOOKS.find((x) => x.id === a), tt = tb && testOf(tb, b); document.title = `${tt ? tt.cn + " " : ""}成绩单 · 写字本`; return openBestReport($("#testBody"), a, b, () => back(`#/book/${a}`)); }
+  if (page === "test" && c === "last") { showPage("testView"); document.title = "Last test · 写字本"; return openLast($("#testBody"), a, b); }
   if (page === "test") { showPage("testView"); document.title = "Test · 写字本"; return openExam(a, b); }
   if (page === "books") return showBooks();
   if (page === "print" && lessonIndex(`${a}/${b}`) >= 0) {

@@ -9,12 +9,14 @@
 //   users/{uid}/srs/{device_day} { id, dev, day, r: JSON log }: Daily review answers of one device and day (srs/store.js)
 //   users/{uid}/meta/srs        Daily review settings (newest wins)
 //   users/{uid}/tests/{docId(book/test)} { k, d: { [deviceId]: { best, last, tries } } }: a test's results, one entry per device (exam/store.js)
+//   users/{uid}/sittings/{docId(book/test)} { k, d: { [deviceId]: { at, j } } }: the last sitting in full, j as JSON; read only when opened (exam/sittings.js)
 // Each device writes only its own d.{deviceId} entry, so devices never overwrite each other.
 import realConfig from "./firebase-config.js";
 import * as progress from "../progress/store.js";
 import * as notebook from "../notebook/store.js";
 import * as srs from "../srs/store.js";
 import * as exam from "../exam/store.js";
+import * as sittings from "../exam/sittings.js";
 import { docId } from "./ids.js";
 import { ownerFromStore } from "../pdf/pages.js";
 import { getProfile, applyRemoteProfile, setProfilePush } from "../lib/profile.js";
@@ -104,7 +106,8 @@ function stop() {
   notebook.setSyncer(null);
   srs.setSyncer(null);
   exam.setSyncer(null);
-  if (state.email) { progress.clearRemote(); notebook.clearRemote(); srs.clearRemote(); exam.clearRemote(); }
+  sittings.setSyncer(null);
+  if (state.email) { progress.clearRemote(); notebook.clearRemote(); srs.clearRemote(); exam.clearRemote(); sittings.clearRemote(); }
   setOwner(false);
   emit({ status: "signed-out", email: null });
 }
@@ -148,6 +151,12 @@ async function start(user) {
   // is merged with this device's older cloud entry first and never replaces it.
   let testsReady = false;
   exam.setSyncer({ push: (k, rec) => { if (testsReady) testPush(k, rec); } }, uid);
+  // The last sitting of a test in full: written once per hand-in, fetched only when its details are opened.
+  const sitRef = (k) => F.doc(db, "users", uid, "sittings", docId(k));
+  sittings.setSyncer({
+    push: (k, s) => F.setDoc(sitRef(k), { k, d: { [dev]: { at: s.at, j: JSON.stringify(s) } } }, { merge: true }).catch((e) => { fail(e); throw e; }),
+    fetch: async (k) => Object.values((await F.getDoc(sitRef(k))).data()?.d || {}).map((x) => { try { return JSON.parse(x.j); } catch { return null; } }),
+  }, uid);
   emit({ status: "syncing", email: user.email, error: null });
   ownerStatus();
 

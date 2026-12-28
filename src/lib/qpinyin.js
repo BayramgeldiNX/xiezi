@@ -58,6 +58,8 @@ export function wirePinyin(root, { annotateText = true } = {}) {
     document.querySelectorAll(".q-en.shown").forEach((x) => x.classList.remove("shown"));
   }));
   // While English is off, a tap shows one sentence's English.
+  if (root.dataset.enTap) return; // the same panel wired again (a list redrawn inside it)
+  root.dataset.enTap = "1";
   root.addEventListener("click", (e) => {
     const t = e.target.closest?.(".q-en");
     if (t && root.classList.contains("hide-en")) t.classList.toggle("shown");

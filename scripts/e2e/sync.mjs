@@ -12,8 +12,7 @@ const EMAIL = "tester@xiezi.test";                       // emulator-only test a
 const PASS = crypto.randomBytes(9).toString("base64url");  // throw-away, never leaves this PC
 const edge = ["C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Microsoft/Edge/Application/msedge.exe"].find((p) => fs.existsSync(p));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const results = [];
-const check = (name, ok, extra = "") => { results.push(`${ok ? "PASS" : "FAIL"}  ${name}${extra ? "  (" + extra + ")" : ""}`); };
+const check = (name, ok, extra = "") => { console.log(`${ok ? "PASS" : "FAIL"}  ${name}${extra ? "  (" + extra + ")" : ""}`); }; // printed at once: a run that hangs shows where
 
 async function device(name, port) {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), `xz-${name}-`));
@@ -45,13 +44,17 @@ async function device(name, port) {
     },
     get: (key) => js(`const s = await import('/xiezi/src/progress/store.js'); return s.get(${JSON.stringify(key)});`),
     record: (key, ok) => js(`const s = await import('/xiezi/src/progress/store.js'); s.record(${JSON.stringify(key)}, { ok: ${ok}, miss: ${ok ? 0 : 1} }); return true;`),
-    signIn: (create) => js(`
+    signIn: async (create) => {
+      // The app has no Create account: the test user is made in the local Auth emulator.
+      if (create) await fetch("http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo-key", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: EMAIL, password: PASS, returnSecureToken: true }) });
+      return js(`
       document.querySelector('#accountChip').click(); await new Promise(r => setTimeout(r, 400));
       const f = document.querySelector('#authForm');
       f.email.value = ${JSON.stringify(EMAIL)}; f.password.value = ${JSON.stringify(PASS)};
-      f.querySelector('[data-act=${create ? "up" : "in"}]').click();
+      f.querySelector('[data-act=in]').click();
       await new Promise(r => setTimeout(r, 2500));
-      return document.querySelector('#accountBody .err')?.textContent || 'ok';`),
+      return document.querySelector('#accountBody .err')?.textContent || 'ok';`);
+    },
     close: () => { ws.close(); proc.kill(); },
   };
 }
@@ -108,7 +111,9 @@ try {
   for (let i = 0; i < 40 && !(ad?.n === 2 && bd?.n === 2); i++) { await sleep(500); ad = await A.get("d:你好"); bd = await B.get("d:你好"); }
   check("After reconnecting, A has both devices' offline results", ad?.n === 2, JSON.stringify(ad));
   check("After reconnecting, B has both devices' offline results", bd?.n === 2, JSON.stringify(bd));
-  check("B got A's offline flashcard", (await B.get("f:谢谢"))?.n === 1);
+  let card = null; // sent as its own write: it may land a moment after the result above
+  for (let i = 0; i < 20 && card?.n !== 1; i++) { card = await B.get("f:谢谢"); if (card?.n !== 1) await sleep(250); }
+  check("B got A's offline flashcard", card?.n === 1);
 
   // 6. Security: without signing in, the database can't be read.
   const uid = await A.js(`const r = indexedDB; return 'skip';`);
@@ -245,8 +250,27 @@ try {
   check("Tests: the better best is still the best on both, the worse one is the last, n is the sum of the devices",
     !!okBoth && okBoth[0].best.total === 400 && okBoth[1].last.total === 100 && okBoth[0].n === 3 && okBoth[1].n === 3, JSON.stringify(okBoth));
 
+  // 15. The last sitting in full: handed in on A, its answers open on B and again after a reload; gone from B at sign-out.
+  const handed = await A.js(`
+    const D = await import('/xiezi/src/data/index.js'), P = await import('/xiezi/src/exam/plan.js'), X = await import('/xiezi/src/exam/build.js'), R = await import('/xiezi/src/views/exam-result.js');
+    const ex = (await import('/xiezi/src/data/exam-exclude.json')).default;
+    const book = D.BOOKS.find((b) => b.id === 'hsk1'), test = P.testOf(book, 'mid1'), paper = X.buildPaper(test, book, 7, X.optsFor(book, D.BOOKS, ex)), answers = {};
+    paper.parts.forEach((p) => p.questions.forEach((q, i) => { answers[q.n] = q.shape === 'choice' ? (i % 2 ? q.answer : (q.answer + 1) % q.options.length) : q.shape === 'order' ? q.answer : true; }));
+    R.showResult({ book, test, paper, answers, marks: {}, secs: 60, host: document.querySelector('#testBody'), again() {} });
+    return { miss: document.querySelector('[data-list=miss]')?.textContent, all: document.querySelector('[data-list=all]')?.textContent };`);
+  await waitFor(() => exDo(B, `return !!e.resultOf('hsk1', 'mid1');`));
+  const seen = (d) => waitFor(() => d.js(`const b = document.querySelector('[data-list=miss]'); return b && document.querySelectorAll('#xrBox li').length ? { miss: b.textContent, li: document.querySelectorAll('#xrBox li').length } : null;`));
+  await B.open("#/test/hsk1/mid1/last");
+  const onB = await seen(B);
+  check("Tests: a test handed in on A opens with its mistakes on B", !!handed?.miss && onB?.miss === handed.miss, JSON.stringify([handed, onB]));
+  check("Tests: A marks its sitting as sent", !!(await waitFor(() => A.js(`return JSON.parse(localStorage.getItem('xz-sit:hsk1/mid1'))?.up === true;`))));
+  await B.send("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
+  check("Tests: once opened, B has it without the network", (await B.js(`const s = await import('/xiezi/src/exam/sittings.js'); return !!(await s.lastSitting('hsk1', 'mid1', 0));`)) === true);
+  await B.send("Network.emulateNetworkConditions", online);
+  await B.js(`document.querySelector('#accountChip').click(); await new Promise(r => setTimeout(r, 300)); document.querySelector('#signOut').click(); await new Promise(r => setTimeout(r, 1500)); return true;`);
+  check("Tests: signing out removes the sitting from B", (await B.js(`return localStorage.getItem('xz-sit:hsk1/mid1') === null;`)) === true);
+
   check("No JS errors on either device", A.errors.length === 0 && B.errors.length === 0, [...A.errors, ...B.errors].join(" | "));
 } finally {
   A.close(); B.close();
-  console.log(results.join("\n"));
 }

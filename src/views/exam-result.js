@@ -1,15 +1,19 @@
 // Tests: what the learner sees after handing in. The score counts up, the seal stamps down, then the parts, the weak
 // lessons and the mistakes. The paper is marked and saved once (`commit`); drawing it again changes nothing.
 // showResult({ book, test, paper, answers, secs, timeUp, host, again }) is the seam the test screen calls.
+// openLast(host, bookId, testId) draws the same page for the last sitting (exam/sittings.js): nothing is saved again.
 import { esc } from "../lib/util.js";
 import { grade, isRight } from "../exam/grade.js";
 import { isAnswered } from "../exam/run.js";
 import * as screen from "../lib/screen.js";
 import { saveResult, resultOf } from "../exam/store.js";
-import { PARTS } from "../exam/plan.js";
+import { PARTS, testOf } from "../exam/plan.js";
+import { saveSitting, lastSitting } from "../exam/sittings.js";
+import { BOOKS } from "../data/index.js";
+import { icon } from "../lib/icons.js";
 import * as progress from "../progress/store.js";
 import { sfx } from "../lib/sfx.js";
-import { openReport, clock } from "./exam-report.js";
+import { openReport, clock, dates } from "./exam-report.js";
 import { pyOf, enOf, enReady, pyToggleHtml, wirePinyin } from "../lib/qpinyin.js";
 
 export { clock };
@@ -26,14 +30,15 @@ export function recordsOf(paper, answers = {}) {
 // Mark, save and record one handed-in paper, once: asked again for the same paper object it returns the first answer.
 // `io` is the store (swapped in tests).
 const DONE = new WeakMap();
-const REAL = { prior: (b, t) => resultOf(b, t)?.best || null, save: saveResult, record: progress.record, session: progress.addSession };
-export function commit({ book, test, paper, answers, secs }, io = REAL) {
+const REAL = { prior: (b, t) => resultOf(b, t)?.best || null, save: saveResult, record: progress.record, session: progress.addSession, keep: saveSitting };
+export function commit({ book, test, paper, answers, secs, timeUp, marks }, io = REAL) {
   if (DONE.has(paper)) return { ...DONE.get(paper), again: true };
   const g = grade(paper, answers), prev = io.prior(book.id, test.id);
   const result = { total: g.total, parts: g.parts.map((p) => p.score), at: Date.now(), secs };
   const { isBest } = io.save(book.id, test.id, result) || {};
   const out = { g, isBest: !!isBest, prev, result };
   DONE.set(paper, out); // set at once: nothing below may ever lead to a second save
+  try { io.keep?.(book.id, test.id, { paper, answers, marks, secs, timeUp, at: result.at }); } catch (e) { console.error(e); }
   for (const r of recordsOf(paper, answers)) {
     try { io.record(r.key, { ok: r.ok, miss: r.ok ? 0 : 1 }, { quiet: true }); } catch (e) { console.error(e); }
   }
@@ -100,6 +105,8 @@ export const markedHtml = (paper, answers, marks = {}, lessonName = noName) => l
 // Practice only: the check for one retried question. Nothing in this section saves or records anything.
 export const retryOk = (q, picked) => (q.shape === "choice" ? picked === q.answer : Array.isArray(picked) && picked.join("") === q.answer.join(""));
 
+export const allHtml = (paper, answers, lessonName = noName) => listHtml(paper, answers, new Set(paper.parts.flatMap((p) => p.questions.map((q) => q.n))), lessonName);
+
 /* ---------- Retry missed (practice only: nothing is saved or recorded) ---------- */
 // While a question is open, English choices would be given away by the English of a word or a sentence:
 // then only a text or a dialogue the question is about gets its English.
@@ -161,9 +168,36 @@ function retry(host, items, back) {
 }
 
 /* ---------- The page ---------- */
-export function showResult(ctx) {
-  const { book, test, paper, answers, secs, timeUp, host, again, marks = {} } = ctx;
-  const { g, isBest, prev, result, again: repeat } = commit(ctx);
+export const showResult = (ctx) => draw(ctx, commit(ctx));
+
+// The last sitting of a test, opened later. Tests handed in before sittings were kept only have their score.
+export async function openLast(host, bookId, testId) {
+  const book = BOOKS.find((b) => b.id === bookId), test = book && testOf(book, testId), rec = test && resultOf(bookId, testId);
+  const top = `<div class="topbar"><a class="back" href="#/test/${esc(bookId)}/${esc(testId)}" aria-label="Test">${icon("back")}</a><div><h2>${esc(book?.title || "Test")}</h2><span class="eyebrow">上次 · Last test</span></div></div>`;
+  const note = (html) => { host.innerHTML = `${top}<div class="panel xr-page">${html}</div>`; };
+  let gone = false;
+  screen.onLeave(() => { gone = true; });
+  note(`<p class="muted" role="status">Loading…</p>`);
+  let s = null, failed = false;
+  if (test) try { s = await lastSitting(bookId, testId, rec?.last?.at); } catch (e) { console.error(e); failed = true; }
+  if (gone) return;
+  if (failed) {
+    note(`<p>Couldn't load this test. Check your internet or VPN.</p><div class="controls"><button class="btn" type="button" id="xrTry">Try again</button></div>`);
+    host.querySelector("#xrTry").onclick = () => openLast(host, bookId, testId);
+    return;
+  }
+  if (!s) {
+    const l = rec?.last;
+    return note(l ? `<h2 class="xr-h">${esc(test.cn)} <span class="muted">${esc(test.en)}</span></h2><p>${esc(dates(l.at).en)} · ${Number(l.total) || 0} / 500</p>
+      <p class="muted">Only the score of this test was saved. The next test you hand in keeps its questions and your answers, and you can open them here.</p>` : `<p>No result saved yet.</p>`);
+  }
+  const paper = { parts: s.parts }, g = grade(paper, s.answers);
+  draw({ book, test, paper, answers: s.answers, marks: s.marks, secs: s.secs, timeUp: s.timeUp, host, top, at: s.at, again: () => { location.hash = `#/test/${book.id}/${test.id}`; } },
+    { g, prev: rec?.best || null, isBest: false, again: true, result: { total: g.total, parts: g.parts.map((p) => p.score), at: s.at, secs: s.secs } });
+}
+
+// at: given when the sitting is opened later; its mistakes are open from the start.
+function draw({ book, test, paper, answers, secs, timeUp, host, again, marks = {}, top = "", at = 0 }, { g, isBest, prev, result, again: repeat }) {
   const prevTotal = Number(prev?.total) || 0;
   const reduce = !!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const missedQs = paper.parts.flatMap((p) => p.questions).filter((q) => g.missed.includes(q.n));
@@ -171,12 +205,32 @@ export function showResult(ctx) {
   const weak = g.weak.filter((w) => w.lost > 0).slice(0, 3);
   const lessonName = (id) => { const l = book.lessons.find((x) => x.id === id); return l ? `Lesson ${l.n}${l.title ? " · " + l.title : ""}` : id; };
   const markedQs = paper.parts.flatMap((p) => p.questions).filter((q) => marks[q.n]);
-  let showMiss = false, showMarked = false, skipAnim = !!repeat;
+  const allQs = paper.parts.reduce((n, p) => n + p.questions.length, 0);
+  let skipAnim = !!repeat;
+
+  // The three lists; one is open at a time and is only built then.
+  const LISTS = {
+    miss: () => mistakesHtml(paper, answers, g, lessonName) + (retryQs.length ? `<div class="controls"><button class="btn" type="button" id="xrRetry">Retry missed (${retryQs.length})</button></div>` : ""),
+    marked: () => `<p class="muted xr-note">Marked questions with a short explanation, right or wrong. They do not change your score.</p>${markedHtml(paper, answers, marks, lessonName)}`,
+    all: () => allHtml(paper, answers, lessonName),
+  };
+  let open = at && missedQs.length ? "miss" : "";
+
+  function list(scroll) {
+    const box = host.querySelector("#xrBox");
+    host.querySelectorAll("[data-list]").forEach((b) => b.setAttribute("aria-expanded", b.dataset.list === open));
+    box.hidden = !open;
+    box.innerHTML = open ? `<div class="xr-tools">${pyToggleHtml()}</div>${LISTS[open]()}` : "";
+    wirePinyin(host.querySelector(".panel"), { annotateText: false });
+    fillEn(box);
+    box.querySelector("#xrRetry")?.addEventListener("click", () => retry(host, retryQs, () => { skipAnim = true; page(); }));
+    if (open && scroll) box.scrollIntoView?.({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  }
 
   function page() {
-    const tools = `<div class="xr-tools">${pyToggleHtml()}</div>`;
-    host.innerHTML = `<div class="panel xr-page">
-      <div class="xr-top"><span class="lbl">${esc(book.title)}</span><h2 class="xr-h">${esc(test.cn)} <span class="muted">${esc(test.en)}</span></h2>${timeUp ? `<p class="muted">Time was up</p>` : ""}</div>
+    const listBtn = (id, text) => `<button class="btn big" type="button" data-list="${id}" aria-expanded="false" aria-controls="xrBox">${text}</button>`;
+    host.innerHTML = `${top}<div class="panel xr-page">
+      <div class="xr-top"><span class="lbl">${esc(book.title)}</span><h2 class="xr-h">${esc(test.cn)} <span class="muted">${esc(test.en)}</span></h2>${at ? `<p class="muted">${esc(dates(at).en)}</p>` : ""}${timeUp ? `<p class="muted">Time was up</p>` : ""}</div>
       <div class="xr-score"><div class="xr-total"><span aria-hidden="true"><span id="xrN">0</span><small> / ${g.max}</small></span><span class="xr-sr" id="xrSay" role="status"></span></div>
         <div class="xr-sealbox${g.seal ? " has" : ""}">${g.seal ? `<div class="xr-seal" id="xrSeal" aria-label="${esc(g.seal)}">${esc(g.seal)}</div>` : `<p class="xr-none" id="xrSeal">未通过 · not passed yet</p>`}</div>
         <p class="muted xr-line1">Pass line 300${isBest && prev ? ` · <b class="xr-best">新纪录 new best</b> · was ${prevTotal}` : prev && !isBest ? ` · best ${prevTotal}` : ""}</p></div>
@@ -184,19 +238,16 @@ export function showResult(ctx) {
       <p class="muted xr-time">Time taken ${clock(secs)}</p>
       ${weak.length ? `<div class="xr-weak"><h3>Worth another look</h3>${weak.map((w) => `<a class="xr-wl" href="#/lesson/${esc(w.lesson)}/exercises"><span>${esc(lessonName(w.lesson))}</span><span class="muted">lost ${w.lost} points</span></a>`).join("")}</div>` : ""}
       <div class="controls xr-btns"><button class="btn primary big" type="button" id="xrReport">成绩单 Score report</button>
-        ${missedQs.length ? `<button class="btn big" type="button" id="xrMiss">See mistakes (${missedQs.length})</button>` : ""}
-        ${markedQs.length ? `<button class="btn big" type="button" id="xrMarked">Marked (${markedQs.length})</button>` : ""}
+        ${missedQs.length ? listBtn("miss", `See mistakes (${missedQs.length})`) : ""}
+        ${markedQs.length ? listBtn("marked", `Marked (${markedQs.length})`) : ""}
+        ${listBtn("all", `All questions (${allQs})`)}
         <button class="btn big" type="button" id="xrAgain">Take it again</button><a class="btn big" href="#/book/${esc(book.id)}">Back to the book</a></div>
-      <div id="xrMissBox" class="xr-missbox" ${showMiss ? "" : "hidden"}>${missedQs.length ? tools + mistakesHtml(paper, answers, g, lessonName) : ""}${retryQs.length ? `<div class="controls"><button class="btn" type="button" id="xrRetry">Retry missed (${retryQs.length})</button></div>` : ""}</div>
-      <div id="xrMarkBox" class="xr-missbox" ${showMarked ? "" : "hidden"}>${markedQs.length ? `<p class="muted xr-note">Marked questions with a short explanation, right or wrong. They do not change your score.</p>${tools}${markedHtml(paper, answers, marks, lessonName)}` : ""}</div></div>`;
+      <div id="xrBox" class="xr-missbox" hidden></div></div>`;
     const $ = (s) => host.querySelector(s);
-    wirePinyin($(".panel"), { annotateText: false });
-    fillEn(host);
+    list(false);
     $("#xrAgain").onclick = () => again?.();
     $("#xrReport").onclick = () => openReport(host, { book, test, result, back: () => { skipAnim = true; page(); } });
-    $("#xrMiss")?.addEventListener("click", () => { const b = $("#xrMissBox"); b.hidden = !b.hidden; showMiss = !b.hidden; if (showMiss) b.scrollIntoView?.({ behavior: reduce ? "auto" : "smooth", block: "start" }); });
-    $("#xrMarked")?.addEventListener("click", () => { const b = $("#xrMarkBox"); b.hidden = !b.hidden; showMarked = !b.hidden; if (showMarked) b.scrollIntoView?.({ behavior: reduce ? "auto" : "smooth", block: "start" }); });
-    $("#xrRetry")?.addEventListener("click", () => retry(host, retryQs, () => { skipAnim = true; showMiss = true; page(); }));
+    host.querySelectorAll("[data-list]").forEach((b) => b.addEventListener("click", () => { open = open === b.dataset.list ? "" : b.dataset.list; list(true); }));
     play();
   }
 
