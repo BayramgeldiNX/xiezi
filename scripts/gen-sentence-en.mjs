@@ -11,13 +11,16 @@ const ROOT = "src/data/books";
 const SRC = "src/data/sentence-en";
 export const norm = (s) => s.replace(/^[AB男女]\s*[:：]\s*/, "").replace(/\s+/g, "").trim();
 
-const known = new Map(), all = new Set(), words = new Set();
+const known = new Map(), gaps = new Map(), all = new Set(), words = new Set();
 function walk(v) {
   if (typeof v === "string") { if (HAN.test(v)) all.add(v); return; }
   if (Array.isArray(v)) return v.forEach(walk);
   if (v && typeof v === "object") {
     const hz = v.hz ?? v.q;
     if (typeof hz === "string" && typeof v.en === "string" && HAN.test(hz) && !/[A-Za-z]|___/.test(hz)) known.set(norm(hz), v.en);
+    // a gap exercise: its English belongs to the whole sentence (shown after a test)
+    const full = typeof v.q === "string" && v.q.includes("___") && Array.isArray(v.options) && v.en ? norm(v.q.replace("___", v.options[v.answer])) : "";
+    if (full && !gaps.has(full)) gaps.set(full, v.en);
     for (const k in v) walk(v[k]);
   }
 }
@@ -46,7 +49,7 @@ if (i > 0) {
   }
   console.log(`${missing.length} untranslated → ${n} todo files`);
 } else {
-  const out = Object.fromEntries([...known, ...Object.entries(done).filter(([, v]) => v)].sort(([a], [b]) => (a < b ? -1 : 1)));
+  const out = Object.fromEntries([...gaps, ...known, ...Object.entries(done).filter(([, v]) => v)].sort(([a], [b]) => (a < b ? -1 : 1)));
   fs.writeFileSync("src/data/sentence-en.gen.json", JSON.stringify(out) + "\n");
   console.log(`sentence-en: ${Object.keys(out).length} sentences, ${missing.length} still untranslated`);
 }

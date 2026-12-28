@@ -107,7 +107,8 @@ describe("mistakes", () => {
   it("shows speakers on separate lines without the tag, escapes text, and names unanswered", () => {
     const p = paper(), B = { 1: 0, 3: ["好", "我"] }, html = mistakesHtml(p, B, grade(p, B));
     expect(html).not.toContain("男：");
-    expect(html).toContain("<p>男 你好&lt;b&gt;</p><p>女 你好吗？</p>");
+    expect(html).toContain("<p>男 你好&lt;b&gt;</p>");
+    expect(html).toContain("<p>女 你好吗？</p>");
     expect(html).toContain("not written correctly");
     expect(html).not.toContain("skipped");
     expect(html).toContain("我好。");
@@ -193,8 +194,23 @@ describe("marked questions", () => {
   });
   it("judge, fill and hear explain what they are about", () => {
     const j = { n: 1, kind: "judge", shape: "choice", lesson: "b/1", context: ["我是学生。"], text: "我是老师。", options: ["对", "错"], answer: 1 };
-    expect(mod.explainHtml(j, 0, (x) => x)).toContain("false (错)");
+    expect(mod.explainHtml(j, (x) => x)).toContain("false (错)");
     const f = { n: 2, kind: "fill", shape: "choice", lesson: "b/1", text: "我___你", options: ["爱", "好"], answer: 0 };
-    expect(mod.sentencesOf(f)).toEqual(["我爱你"]);
+    expect(mod.fullSentence(f)).toBe("我爱你");
+    expect(mod.explainHtml(f, (x) => x)).toContain('data-en="我爱你"');
+  });
+  it("every Chinese line and answer has pinyin and an English slot; English ones have none", () => {
+    const q = { n: 1, part: "read", kind: "text", shape: "choice", key: "rq:a", lesson: "b/1", context: ["你好吗？", "我很好。"], text: "How is he?", options: ["Good", "Bad"], answer: 0 };
+    const h = mod.markedHtml({ parts: [{ cn: "阅读", en: "Reading", questions: [q] }] }, { 1: 0 }, { 1: true }, lessonName);
+    expect(h.match(/class="q-py"/g)).toHaveLength(2);
+    expect(h).toContain('data-en="我很好。"');
+    expect(h).not.toContain('data-en="How is he?"');
+    const r = { ...q, kind: "reply", context: undefined, text: "你好吗？", options: ["我很好。", "再见。"] };
+    expect(mod.markedHtml({ parts: [{ cn: "阅读", en: "Reading", questions: [r] }] }, { 1: 1 }, { 1: true }, lessonName).match(/class="q-py"/g)).toHaveLength(3);
+  });
+  it("a retry keeps back English that would give the answer away", () => {
+    expect(mod.retryNotes({ kind: "meaning", options: ["you", "me"] })().en).toBe(false);
+    expect(mod.retryNotes({ kind: "text", options: ["Good", "Bad"] })().en).toBe(true);
+    expect(mod.retryNotes({ kind: "reply", options: ["我很好。"] })().en).toBe(true);
   });
 });

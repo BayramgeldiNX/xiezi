@@ -10,9 +10,7 @@ import { PARTS } from "../exam/plan.js";
 import * as progress from "../progress/store.js";
 import { sfx } from "../lib/sfx.js";
 import { openReport, clock } from "./exam-report.js";
-import { pyOf, enOf, enReady } from "../lib/qpinyin.js";
-import { tonePy } from "../lib/pinyin.js";
-import { DICT } from "../data/index.js";
+import { pyOf, enOf, enReady, pyToggleHtml, wirePinyin } from "../lib/qpinyin.js";
 
 export { clock };
 
@@ -44,54 +42,37 @@ export function commit({ book, test, paper, answers, secs }, io = REAL) {
 }
 
 /* ---------- Mistakes ---------- */
-// A dialogue's lines show who speaks (the 男： tag marks the man, the other lines the woman); a word or a sentence has no speaker.
-const heard = (q) => (q.audio || []).map((l) => (q.kind === "dialog" ? (l.startsWith("男：") ? "男 " + l.slice(2) : "女 " + l) : l));
-const lines = (q) => [...(q.context || []), ...heard(q), ...(q.text ? [q.text] : [])];
-const asked = (q) => q.shape === "write"
+const HAS_HAN = /\p{Script=Han}/u;
+const strip = (l) => l.replace(/^男：/, "");
+// Pinyin and English under a Chinese text, for the 拼 / 英 switches (the English is filled in by fillEn).
+const notes = (hz, { py = true, en = true } = {}) => !HAS_HAN.test(hz || "") ? ""
+  : (py ? `<span class="q-py">${pyOf(hz)}</span>` : "") + (en ? `<span class="q-en" lang="en" data-en="${esc(hz)}"></span>` : "");
+// The lines of a question: { t: as shown, hz: what is said }. In a dialogue the 男： tag marks the man, the other lines
+// the woman; a word or a sentence has no speaker.
+const heard = (q) => (q.audio || []).map((l) => ({ t: q.kind === "dialog" ? (l.startsWith("男：") ? "男 " : "女 ") + strip(l) : l, hz: strip(l) }));
+const lines = (q) => [...(q.context || []).map((t) => ({ t, hz: t })), ...heard(q), ...(q.text ? [{ t: q.text, hz: q.text }] : [])];
+const gap = (t) => t.includes("___");
+// opt: { py, en } for a line's text, what may be shown under it.
+const asked = (q, opt = (t) => ({ py: !gap(t), en: !gap(t) })) => q.shape === "write"
   ? `<p class="xr-zh">${esc(q.py || "")}</p><p>${esc(q.en || "")}</p>`
   : q.shape === "order" ? `<p>${esc(q.en || "")}</p>`
-  : lines(q).map((l) => `<p>${esc(l)}</p>`).join("");
-const mine = (q, a) => q.shape === "choice" ? (Number.isInteger(a) ? esc(q.options[a]) : null)
-  : q.shape === "order" ? (isAnswered(q, a) ? esc(a.join("") + (q.tail || "")) : null)
+  : lines(q).map(({ t, hz }) => `<p>${esc(t)}</p>${notes(hz, opt(hz))}`).join("");
+// 对 / 错 need no notes; the English of a sentence to build is the question itself.
+const option = (q, o) => esc(o) + (q.kind === "judge" ? "" : notes(o));
+const built = (q, words) => { const t = words.join("") + (q.tail || ""); return esc(t) + notes(t, { en: false }); };
+const mine = (q, a) => q.shape === "choice" ? (Number.isInteger(a) ? option(q, q.options[a]) : null)
+  : q.shape === "order" ? (isAnswered(q, a) ? built(q, a) : null)
   : a === true ? "written correctly" : "not written correctly";
-const rightOf = (q) => q.shape === "choice" ? esc(q.options[q.answer]) : q.shape === "order" ? esc(q.answer.join("") + (q.tail || "")) : `${esc(q.word)} <span class="muted">${esc(q.py || "")} ${esc(q.en || "")}</span>`;
+const rightOf = (q) => q.shape === "choice" ? option(q, q.options[q.answer]) : q.shape === "order" ? built(q, q.answer) : `${esc(q.word)} <span class="muted">${esc(q.py || "")} ${esc(q.en || "")}</span>`;
 
 /* ---------- Explanation (built only from the app's own data; never changes a score) ---------- */
-const strip = (l) => l.replace(/^男：/, "");
-const HAS_HAN = /\p{Script=Han}/u;
-const rightText = (q) => (q.shape === "choice" ? q.options[q.answer] : q.shape === "order" ? q.answer.join("") + (q.tail || "") : q.word);
-// The sentences a question is about (Chinese only); each one is shown with pinyin and English.
-export function sentencesOf(q) {
-  const r = rightText(q);
-  switch (q.kind) {
-    case "sentence": return [q.audio[0]];
-    case "dialog": return q.audio.map(strip);
-    case "fill": case "blank": return [(q.text || "").replace("___", r)];
-    case "judge": return [...(q.context || []), q.text];
-    case "reply": return [q.text, r];
-    case "text": return [q.text, r].filter((x) => HAS_HAN.test(x || ""));
-    case "order": return [r];
-    default: return [];
-  }
-}
-// The one word a question is about (hear, meaning, pick, fill, hand), or "".
-export const wordOf = (q) => (q.kind === "hear" ? q.audio[0] : q.kind === "meaning" ? q.text : q.kind === "hand" ? q.word : q.kind === "pick" || q.kind === "fill" ? rightText(q) : "");
-const wordLine = (w) => { const d = DICT[w]; return `<span class="xr-xz">${esc(w)}</span>${d?.py ? ` <span class="xr-xp">${tonePy(esc(d.py))}</span>` : ""}${d?.en ? ` · ${esc(d.en)}` : ""}`; };
-
-export function explainHtml(q, a, lessonName) {
-  const rows = [];
-  for (const hz of sentencesOf(q)) {
-    const en = enOf(hz) || (q.kind === "order" ? q.en || "" : "");
-    rows.push(`<p class="xr-xs"><span class="xr-xz">${esc(hz)}</span> <span class="xr-xp">${pyOf(hz)}</span><br><span class="xr-xe" data-en="${esc(hz)}">${esc(en)}</span></p>`);
-  }
-  const w = wordOf(q);
-  if (w) rows.push(`<p class="xr-xs">${wordLine(w)}</p>`);
-  if (q.kind === "judge") rows.push(`<p class="xr-xs">The statement is ${q.answer === 0 ? "true (对)" : "false (错)"}.</p>`);
-  const pick = q.shape === "choice" && Number.isInteger(a) && a !== q.answer ? q.options[a] : null;
-  if (pick && ["hear", "pick", "fill"].includes(q.kind) && DICT[pick]) rows.push(`<p class="xr-xs xr-xw">You chose ${wordLine(pick)}</p>`);
-  const l = lessonName(q.lesson);
-  rows.push(`<p class="xr-xs xr-xl"><a href="#/lesson/${esc(q.lesson)}/exercises">${esc(l)}</a></p>`);
-  return `<div class="xr-expl">${rows.join("")}</div>`;
+// A gap's whole sentence, the verdict on a statement, and the lesson. Everything else is noted under its own line above.
+export const fullSentence = (q) => (q.shape === "choice" && gap(q.text || "") ? q.text.replace("___", q.options[q.answer]) : "");
+export function explainHtml(q, lessonName) {
+  const full = fullSentence(q);
+  return `<div class="xr-expl">${full ? `<p class="xr-xs xr-xz">${esc(full)}</p>${notes(full)}` : ""}
+    ${q.kind === "judge" ? `<p class="xr-xs">The statement is ${q.answer === 0 ? "true (对)" : "false (错)"}.</p>` : ""}
+    <p class="xr-xs xr-xl"><a href="#/lesson/${esc(q.lesson)}/exercises">${esc(lessonName(q.lesson))}</a></p></div>`;
 }
 
 // English lines arrive after the page (the sentence translations load on demand).
@@ -102,7 +83,7 @@ function itemHtml(q, a, lessonName) {
   const m = mine(q, a), ok = isRight(q, a);
   return `<li><div class="xr-mh"><b>${q.n}</b><span>${esc(KIND[q.kind] || q.kind || "")}</span><span class="xr-tag ${ok ? "ok" : "no"}">${ok ? "✓ Right" : "✗ Wrong"}</span></div><div class="xr-ask">${asked(q)}</div>
     <p class="xr-row"><span class="xr-lab">Your answer</span><span>${m ?? '<i class="muted">no answer</i>'}</span></p>
-    <p class="xr-row ok"><span class="xr-lab">Right answer</span><span>${rightOf(q)}</span></p>${explainHtml(q, a, lessonName)}</li>`;
+    <p class="xr-row ok"><span class="xr-lab">Right answer</span><span>${rightOf(q)}</span></p>${explainHtml(q, lessonName)}</li>`;
 }
 function listHtml(paper, answers, want, lessonName) {
   return paper.parts.map((p, pi) => {
@@ -120,6 +101,9 @@ export const markedHtml = (paper, answers, marks = {}, lessonName = noName) => l
 export const retryOk = (q, picked) => (q.shape === "choice" ? picked === q.answer : Array.isArray(picked) && picked.join("") === q.answer.join(""));
 
 /* ---------- Retry missed (practice only: nothing is saved or recorded) ---------- */
+// While a question is open, English choices would be given away by the English of a word or a sentence:
+// then only a text or a dialogue the question is about gets its English.
+export const retryNotes = (q) => { const en = ["text", "dialog"].includes(q.kind) || (q.options || []).some((o) => HAS_HAN.test(o)); return () => ({ py: true, en }); };
 function retry(host, items, back) {
   let i = 0, right = 0;
   const bar = (next) => `<div class="controls"><button class="btn primary" type="button" id="xrNext" hidden>${next}</button><button class="btn ghost" type="button" id="xrQuit">Back to the result</button></div>`;
@@ -130,7 +114,7 @@ function retry(host, items, back) {
       return;
     }
     const q = items[i], last = i === items.length - 1;
-    host.innerHTML = `<div class="panel xr-page"><span class="lbl">Retry missed · ${i + 1} / ${items.length}</span><div class="xr-ask">${asked(q)}</div>
+    host.innerHTML = `<div class="panel xr-page"><div class="head-row"><span class="lbl">Retry missed · ${i + 1} / ${items.length}</span>${pyToggleHtml()}</div><div class="xr-ask">${asked(q, retryNotes(q))}</div>
       <div class="xr-line" id="xrLine" hidden></div><div class="xr-opts" id="xrOpts"></div><div class="xr-fb" id="xrFb" aria-live="polite"></div>${bar(last ? "Finish" : "Next")}</div>`;
     const $ = (s) => host.querySelector(s), opts = $("#xrOpts"), fb = $("#xrFb"), next = $("#xrNext");
     $("#xrQuit").onclick = back;
@@ -140,6 +124,7 @@ function retry(host, items, back) {
     if (q.shape === "choice") {
       q.options.forEach((o, k) => {
         const b = btn(o);
+        if (HAS_HAN.test(o)) b.insertAdjacentHTML("beforeend", `<span class="c-py">${pyOf(o)}</span>`);
         b.onclick = () => {
           opts.querySelectorAll("button").forEach((x, j) => { x.disabled = true; if (j === q.answer) x.classList.add("ok"); });
           if (k !== q.answer) b.classList.add("no");
@@ -169,6 +154,8 @@ function retry(host, items, back) {
       });
       draw();
     }
+    wirePinyin(host.querySelector(".panel"), { annotateText: false });
+    fillEn(host);
   };
   step();
 }
@@ -187,6 +174,7 @@ export function showResult(ctx) {
   let showMiss = false, showMarked = false, skipAnim = !!repeat;
 
   function page() {
+    const tools = `<div class="xr-tools">${pyToggleHtml()}</div>`;
     host.innerHTML = `<div class="panel xr-page">
       <div class="xr-top"><span class="lbl">${esc(book.title)}</span><h2 class="xr-h">${esc(test.cn)} <span class="muted">${esc(test.en)}</span></h2>${timeUp ? `<p class="muted">Time was up</p>` : ""}</div>
       <div class="xr-score"><div class="xr-total"><span aria-hidden="true"><span id="xrN">0</span><small> / ${g.max}</small></span><span class="xr-sr" id="xrSay" role="status"></span></div>
@@ -199,9 +187,10 @@ export function showResult(ctx) {
         ${missedQs.length ? `<button class="btn big" type="button" id="xrMiss">See mistakes (${missedQs.length})</button>` : ""}
         ${markedQs.length ? `<button class="btn big" type="button" id="xrMarked">Marked (${markedQs.length})</button>` : ""}
         <button class="btn big" type="button" id="xrAgain">Take it again</button><a class="btn big" href="#/book/${esc(book.id)}">Back to the book</a></div>
-      <div id="xrMissBox" class="xr-missbox" ${showMiss ? "" : "hidden"}>${missedQs.length ? mistakesHtml(paper, answers, g, lessonName) : ""}${retryQs.length ? `<div class="controls"><button class="btn" type="button" id="xrRetry">Retry missed (${retryQs.length})</button></div>` : ""}</div>
-      <div id="xrMarkBox" class="xr-missbox" ${showMarked ? "" : "hidden"}>${markedQs.length ? `<p class="muted xr-note">Marked questions with a short explanation, right or wrong. They do not change your score.</p>${markedHtml(paper, answers, marks, lessonName)}` : ""}</div></div>`;
+      <div id="xrMissBox" class="xr-missbox" ${showMiss ? "" : "hidden"}>${missedQs.length ? tools + mistakesHtml(paper, answers, g, lessonName) : ""}${retryQs.length ? `<div class="controls"><button class="btn" type="button" id="xrRetry">Retry missed (${retryQs.length})</button></div>` : ""}</div>
+      <div id="xrMarkBox" class="xr-missbox" ${showMarked ? "" : "hidden"}>${markedQs.length ? `<p class="muted xr-note">Marked questions with a short explanation, right or wrong. They do not change your score.</p>${tools}${markedHtml(paper, answers, marks, lessonName)}` : ""}</div></div>`;
     const $ = (s) => host.querySelector(s);
+    wirePinyin($(".panel"), { annotateText: false });
     fillEn(host);
     $("#xrAgain").onclick = () => again?.();
     $("#xrReport").onclick = () => openReport(host, { book, test, result, back: () => { skipAnim = true; page(); } });

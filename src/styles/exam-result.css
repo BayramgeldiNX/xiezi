@@ -37,13 +37,19 @@
 .xr-mh b { color: var(--ink); font-variant-numeric: tabular-nums; }
 .xr-ask p { margin: 0 0 4px; }
 .xr-row { margin: 0; display: grid; grid-template-columns: 7.5em 1fr; gap: 8px; }
-.xr-row.ok span:last-child { color: var(--jade); font-weight: 700; }
+.xr-row.ok > span:last-child { color: var(--jade); font-weight: 700; }
 .xr-mh { flex-wrap: wrap; }
 .xr-tag { margin-left: auto; font-weight: 700; }
 .xr-tag.ok { color: var(--jade); }
 .xr-tag.no { color: var(--cinnabar); }
 .xr-note { margin: 0; font-size: .875rem; }
 .xr-expl { margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--line2); display: grid; gap: 4px; color: var(--muted); font-size: .875rem; }
+/* The 拼 / 英 switches stay in view while a long list scrolls. */
+.xr-tools { position: sticky; top: calc(8px + var(--safe-t)); z-index: 2; justify-self: end; border-radius: var(--pill); box-shadow: 0 4px 16px var(--shadow); }
+.xr-page .q-py, .xr-page .q-en { margin: 0 0 4px; font-weight: 400; color: var(--muted); }
+.xr-page .q-en:empty { display: none; }
+@media (max-width: 699px) { .has-fs .xr-page > .head-row { padding-right: 40px; } .xr-page > .head-row .tg-w { display: none; } }
+.xr-opt { flex-direction: column; align-items: flex-start; gap: 0; }
 .xr-xs { margin: 0; overflow-wrap: anywhere; }
 .xr-xz { color: var(--ink); }
 .xr-xl a { color: var(--muted); }
