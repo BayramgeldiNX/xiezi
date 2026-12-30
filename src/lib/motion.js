@@ -77,7 +77,7 @@ export function pageDepth(hash) {
   const parts = String(hash || "").replace(/^#\/?/, "").split("/");
   const page = parts[0];
   if (!page) return 0;
-  if (DEPTH1.includes(page)) return page === "notebook" && parts[1] ? 2 : 1;
+  if (DEPTH1.includes(page)) return (page === "notebook" || page === "typing") && parts[1] ? 2 : 1;
   if (page === "book") return 2;
   if (page === "lesson") return 3;
   if (page === "print") return 4;

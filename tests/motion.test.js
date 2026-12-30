@@ -10,6 +10,7 @@ describe("pageDepth", () => {
     expect(pageDepth("#/book/hsk1")).toBe(2);
     expect(pageDepth("#/book/hsk1/review")).toBe(2);
     expect(pageDepth("#/notebook/你好")).toBe(2);
+    expect(pageDepth("#/typing/go")).toBe(2);
     expect(pageDepth("#/lesson/hsk1/3/write")).toBe(3);
     expect(pageDepth("#/print/hsk1/3")).toBe(4);
   });

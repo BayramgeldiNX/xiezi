@@ -60,9 +60,13 @@ function scopePicker(o) {
 }
 
 /* ---------- Start screen ---------- */
-export function openTyping() {
+// A round lives at #/typing/go; `start` (from main.js) goes there. leaveRound returns the way Back does.
+const leaveRound = () => { if (history.state?.from === "#/typing") history.back(); else location.hash = "#/typing"; };
+export function openTyping(round, start) {
   stopSpeech();
   const o = opts(), p = plan();
+  if (round && p.session.length) return run(p.session);
+  if (round) history.replaceState(history.state, "", "#/typing"); // nothing to type
   const seg = (k, items) => `<div class="seg" role="group">${items.map(([v, label]) =>
     `<button type="button" data-opt="${k}" data-v="${v}" aria-pressed="${String(o[k]) === String(v)}">${label}</button>`).join("")}</div>`;
   body().innerHTML = `
@@ -86,9 +90,9 @@ export function openTyping() {
   $$("[data-opt]", body()).forEach((b) => b.addEventListener("click", () => {
     const v = b.dataset.v;
     setOpt(b.dataset.opt, v === "true" ? true : v === "false" ? false : v);
-    openTyping();
+    openTyping(false, start);
   }));
-  $("#tyStart").addEventListener("click", () => run(p.session));
+  $("#tyStart").addEventListener("click", start);
 }
 
 const toneLegend = () => `<div class="panel">
@@ -214,7 +218,7 @@ function run(items) {
     $("#tyHint").addEventListener("click", hint);
     $("#tyShow").addEventListener("click", () => { fb.innerHTML = `<p class="status" style="color:var(--muted)">Here's the answer:</p>${answerLine()}`; finish(false); });
     $("#tyNext").addEventListener("click", next);
-    $("#tyStop").addEventListener("click", () => { stopSpeech(); openTyping(); });
+    $("#tyStop").addEventListener("click", () => { stopSpeech(); leaveRound(); });
     $("#tyListen").addEventListener("click", () => { say(it.hz); input.focus({ preventScroll: true }); });
   }
 
@@ -227,9 +231,9 @@ function run(items) {
         : `<p>全对！Everything right first time. These come back later for review.</p>`}
       <div class="controls"><button class="btn primary big" type="button" id="tyMore">${icon("play")} Next 10</button>${missedItems.length ? `<button class="btn big" type="button" id="tyRetry">Retry missed</button>` : ""}<button class="btn big" type="button" id="tyHome">Done</button></div>
     </div>`;
-    $("#tyMore").addEventListener("click", () => { const p = plan(); p.session.length ? run(p.session) : openTyping(); });
+    $("#tyMore").addEventListener("click", () => { const p = plan(); p.session.length ? run(p.session) : leaveRound(); });
     $("#tyRetry")?.addEventListener("click", () => run(missedItems));
-    $("#tyHome").addEventListener("click", openTyping);
+    $("#tyHome").addEventListener("click", leaveRound);
   }
   ask();
 }

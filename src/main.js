@@ -55,7 +55,7 @@ const OLD_TABS = { dict: "write", review: "write", cards: "words", tones: "liste
 
 /* ---------- Pages ----------
    #/                           home
-   #/typing                     typing practice
+   #/typing[/go]                Typing: the start screen, or a round of it
    #/radicals[/<mode>]          Radicals: the list, or practice (cards, find, guess, due)
    #/radical/<r>[/<mode>]       one radical, or practice of just that radical
    #/shelf                      Shelf: the owner's textbooks (page images from the account)
@@ -187,7 +187,7 @@ async function route() {
     pdfFrom = lastHash && !lastHash.startsWith("#/pdf/") ? lastHash : "#/shelf";   // Back and Esc return to where the reader was opened from
     showPage("pdfView"); document.title = "Shelf · 写字本"; return openPdfView(id, pg);
   }
-  if (page === "typing") { showPage("typingView"); document.title = "Typing · 写字本"; return openTyping(); }
+  if (page === "typing") { showPage("typingView"); document.title = "Typing · 写字本"; return openTyping(a === "go", startTyping); }
   if (page === "book" && BOOKS.some((x) => x.id === a)) return showBook(a, b === "review" ? "review" : "lessons");
   if (page === "lesson") {
     const li = lessonIndex(`${a}/${b}`);
@@ -212,9 +212,15 @@ function back(to) {
   if (from && ((current === "lessonView" && from.startsWith("#/search")) || from === to || (to === "#/" && (from === "#" || from === "#/")))) history.back();
   else go(to);
 }
+// A typing round has its own address, so Back returns to the Typing start screen, not Home. Routed inside the
+// tap itself (no hashchange): iPhone opens the keyboard only for a focus() made during a tap.
+function startTyping() {
+  history.pushState({ from: "#/typing" }, "", "#/typing/go");
+  route();
+}
 let pdfFrom = "#/shelf";
 const upFrom = () => ({
-  booksView: "#/", reviewView: "#/", typingView: "#/", searchView: location.hash.startsWith("#/search/") ? "#/search" : "#/", notebookView: location.hash.startsWith("#/notebook/") ? "#/notebook" : "#/", dailyView: location.hash.startsWith("#/daily/") ? "#/daily" : "#/", radicalsView: radicalsUp(location.hash), shelfView: "#/", pdfView: pdfFrom, hskView: location.hash.startsWith("#/hsk/") ? "#/hsk" : "#/", bookView: "#/books", printView: `#/lesson/${printLesson}/write`, testView: `#/book/${location.hash.split("/")[2]}`,
+  booksView: "#/", reviewView: "#/", typingView: location.hash.startsWith("#/typing/") ? "#/typing" : "#/", searchView: location.hash.startsWith("#/search/") ? "#/search" : "#/", notebookView: location.hash.startsWith("#/notebook/") ? "#/notebook" : "#/", dailyView: location.hash.startsWith("#/daily/") ? "#/daily" : "#/", radicalsView: radicalsUp(location.hash), shelfView: "#/", pdfView: pdfFrom, hskView: location.hash.startsWith("#/hsk/") ? "#/hsk" : "#/", bookView: "#/books", printView: `#/lesson/${printLesson}/write`, testView: `#/book/${location.hash.split("/")[2]}`,
   lessonView: `#/book/${app.L()?.book}`,
 })[current];
 
@@ -463,6 +469,7 @@ $$("[data-back-to]").forEach((b) => b.addEventListener("click", () => back(b.dat
 $("#openBooks").addEventListener("click", () => go("#/books"));
 $("#openReview").addEventListener("click", () => go("#/review"));
 $("#openTyping").addEventListener("click", () => go("#/typing"));
+$("#typingBack").addEventListener("click", () => back(upFrom()));
 $("#openSearch").addEventListener("click", () => go("#/search"));
 $("#openNotebook").addEventListener("click", () => go("#/notebook"));
 $("#openDaily").addEventListener("click", () => go("#/daily"));
